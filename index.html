@@ -1894,10 +1894,15 @@
         isMoving = true;
         const team = teams[teamIdx];
         let moved = 0;
+        let dir = 1; // 1 = avanza hacia la meta, -1 = rebota hacia atrás si se pasa
 
         const stepTimer = setInterval(() => {
-          if (moved < steps && team.pos < boardLength) {
-            team.pos++;
+          if (moved < steps) {
+            if (dir === 1 && team.pos >= boardLength) {
+              dir = -1; // Llegó a la meta y aún sobran pasos: rebota
+            }
+            team.pos += dir;
+            if (team.pos < 0) team.pos = 0;
             moved++;
             sfx.step();
             renderTokens();
@@ -1914,9 +1919,14 @@
             const landedEl = document.getElementById(`tile-${tileIdx}`);
             if (landedEl) landedEl.classList.add("landed-glow");
 
-            if (team.pos >= boardLength) {
+            // Solo abre la Prueba Final si cae EXACTO en la última casilla
+            if (team.pos === boardLength) {
               openFinalCategorySelector();
               return;
+            }
+
+            if (dir === -1) {
+              showToast(`↩️ ¡Te pasaste! Rebotas a la casilla ${team.pos}`);
             }
 
             const catKey = boardSequence[tileIdx];
