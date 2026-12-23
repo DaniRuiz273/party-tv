@@ -1893,17 +1893,35 @@
       function moveTeamSteps(teamIdx, steps) {
         isMoving = true;
         const team = teams[teamIdx];
-        let moved = 0;
-        let dir = 1; // 1 = avanza hacia la meta, -1 = rebota hacia atrás si se pasa
+        const startPos = team.pos;
+        const targetPosRaw = startPos + steps;
 
+        // Construimos la lista exacta de casillas por las que va a pasar la ficha
+        const route = [];
+        let bounced = false;
+
+        if (targetPosRaw <= boardLength) {
+          // Movimiento normal sin pasarse
+          for (let p = startPos + 1; p <= targetPosRaw; p++) {
+            route.push(p);
+          }
+        } else {
+          // ¡Se pasó de la meta! Avanza hasta boardLength y rebota hacia atrás
+          bounced = true;
+          for (let p = startPos + 1; p <= boardLength; p++) {
+            route.push(p);
+          }
+          const overshoot = targetPosRaw - boardLength;
+          for (let p = boardLength - 1; p >= boardLength - overshoot; p--) {
+            route.push(Math.max(0, p));
+          }
+        }
+
+        let stepIndex = 0;
         const stepTimer = setInterval(() => {
-          if (moved < steps) {
-            if (dir === 1 && team.pos >= boardLength) {
-              dir = -1; // Llegó a la meta y aún sobran pasos: rebota
-            }
-            team.pos += dir;
-            if (team.pos < 0) team.pos = 0;
-            moved++;
+          if (stepIndex < route.length) {
+            team.pos = route[stepIndex];
+            stepIndex++;
             sfx.step();
             renderTokens();
             updateSidebar();
@@ -1911,7 +1929,8 @@
             clearInterval(stepTimer);
             isMoving = false;
 
-            const tileIdx = team.pos - 1;
+            const finalPos = team.pos;
+            const tileIdx = finalPos - 1;
             const pt = tilePoints[tileIdx];
             if (pt) spawnRipple(pt.x, pt.y, "#fde047");
 
@@ -1919,14 +1938,14 @@
             const landedEl = document.getElementById(`tile-${tileIdx}`);
             if (landedEl) landedEl.classList.add("landed-glow");
 
-            // Solo abre la Prueba Final si cae EXACTO en la última casilla
-            if (team.pos === boardLength) {
+            // SOLO abre la Prueba Final si terminó SIN pasarse y EXACTO en la última casilla
+            if (!bounced && finalPos === boardLength) {
               openFinalCategorySelector();
               return;
             }
 
-            if (dir === -1) {
-              showToast(`↩️ ¡Te pasaste! Rebotas a la casilla ${team.pos}`);
+            if (bounced) {
+              showToast(`↩️ ¡Te pasaste! Rebotas a la casilla ${finalPos}`);
             }
 
             const catKey = boardSequence[tileIdx];
