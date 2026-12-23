@@ -3,1677 +3,2444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Party Night TV - Edición Trébol QR</title>
+  <title>Party Night TV — Edición Trébol QR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     :root {
-      --bg-dark: #060d1f;
-      --panel: #0f1930;
-      --panel-soft: rgba(255, 255, 255, 0.045);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --gold: #facc15;
-      --blue: #2563eb;
+      --bg-panel: rgba(12, 19, 36, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.18), transparent 40%),
-        radial-gradient(circle at 80% 80%, rgba(250, 204, 21, 0.12), transparent 40%),
-        #050a18;
+        radial-gradient(circle at 14% 16%, rgba(14, 165, 233, 0.28), transparent 38%),
+        radial-gradient(circle at 86% 84%, rgba(234, 179, 8, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 50%, #0d1b36 0%, #050912 100%);
+      color: var(--text-main);
     }
 
-    h1, h2, h3, .font-display { font-family: "Outfit", system-ui, sans-serif; }
+    .font-display { font-family: 'Outfit', system-ui, sans-serif; }
+
+    /* Regla crítica: los modales ocultos nunca bloquean clics */
     .hidden { display: none !important; }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      font-weight: 700;
-      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
-    }
-    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
-    button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .screen { width: 100vw; height: 100vh; display: flex; }
-
-    /* ================= PANTALLA 1: SETUP ================= */
-    .setup-wrapper {
-      margin: auto;
-      width: min(1100px, 95vw);
-      height: min(690px, 92vh);
-      background: rgba(12, 20, 38, 0.94);
-      border: 1px solid var(--border);
-      border-radius: 26px;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      overflow: hidden;
-    }
-
-    .setup-left {
-      display: flex;
-      flex-direction: column;
-      padding: 22px 26px;
-      border-right: 1px solid var(--border);
-      min-height: 0;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-    .brand-left { display: flex; align-items: center; gap: 14px; }
-    .brand-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.55rem;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
-    }
-    .brand-title { font-size: 1.85rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; }
-    .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      padding: 12px 10px;
-      font-size: 0.92rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border-bottom: 3px solid transparent;
-      border-radius: 0;
-    }
-    .tab-btn.active {
-      color: #fde047;
-      border-bottom-color: #fde047;
-      background: rgba(250, 204, 21, 0.06);
-    }
-    .tab-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-    }
-    .tab-btn.active .tab-badge { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; }
-
-    .tab-content { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
-
-    .teams-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    .btn-mini-gold {
-      background: linear-gradient(135deg, #fde047, #eab308);
-      color: #0f172a;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-    .btn-mini-blue {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 800;
-    }
-
-    .teams-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .team-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .team-card-top { display: flex; align-items: center; gap: 10px; }
-    .team-icon-box {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.15rem;
-      flex-shrink: 0;
-    }
-    .team-name-input {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.96rem;
-      outline: none;
-    }
-    .team-del-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #94a3b8;
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      font-size: 0.85rem;
-    }
-    .team-del-btn:hover { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
-    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
-    .p-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      cursor: pointer;
-    }
-    .p-chip.selected {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: #38bdf8;
-      color: #e0f2fe;
-    }
-
-    /* TAB JUGADORES */
-    .player-form {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .field-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 800; margin-bottom: 5px; display: block; }
-    select, input[type="text"] {
-      background: #081122;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-    .players-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .player-item {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .player-item-left { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.9rem; min-width: 0; }
-    .player-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-    }
-
-    /* TAB RANKING */
-    .ranking-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
-    .ranking-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      min-height: 150px;
-    }
-    .ranking-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.05);
-      margin-top: 7px;
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    /* COLUMNA DERECHA DE SETUP */
-    .setup-right {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 22px 22px;
-      background: rgba(7, 13, 27, 0.65);
-    }
-    .cfg-block { margin-bottom: 18px; }
-    .cfg-title {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--muted);
-      font-weight: 800;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .pill-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .pill-opt {
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      padding: 10px 6px;
-      border-radius: 11px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .pill-opt.active {
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-    }
-    input[type="range"] { width: 100%; margin-top: 12px; accent-color: #38bdf8; }
-
-    .cat-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .cat-legend-item {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9px;
-      padding: 7px 10px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-
-    .btn-start {
-      width: 100%;
-      padding: 15px 18px;
-      border-radius: 14px;
-      font-size: 1.08rem;
-      font-weight: 900;
-      color: #0f172a;
-      background: linear-gradient(135deg, #fef08a, #eab308);
-      box-shadow: 0 12px 28px rgba(234, 179, 8, 0.38);
-    }
-
-    /* ================= PANTALLA 2: TABLERO ================= */
-    #game-screen {
-      display: grid;
-      grid-template-columns: 1fr 270px;
-      background: #061b3a;
-    }
-
-    .board-stage {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 50%, #38bdf8 0%, #0284c7 48%, #0c4a6e 100%);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .board-topbar {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 5;
-      background: rgba(6, 15, 34, 0.68);
-      backdrop-filter: blur(10px);
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 0.88rem;
-      font-weight: 800;
-    }
-    #board-svg { width: 100%; height: 100%; }
-
-    .game-sidebar {
-      background: #091224;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      justify-content: space-between;
-    }
-    .side-card {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 13px;
-    }
-    .dice-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .dice-box {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      background: #ffffff;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Outfit", sans-serif;
-      font-size: 2.3rem;
-      font-weight: 900;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-    }
-    .dice-box.rolling { animation: diceSpin 0.55s ease-in-out; }
-    @keyframes diceSpin {
-      0% { transform: rotate(0deg) scale(1); }
-      40% { transform: rotate(190deg) scale(1.12); }
-      100% { transform: rotate(360deg) scale(1); }
-    }
-    .btn-roll {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #fff;
-      font-size: 0.96rem;
-      font-weight: 800;
-    }
-    .standings-list { display: flex; flex-direction: column; gap: 8px; }
-    .standing-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-    .standing-row.active {
-      border-color: #facc15;
-      background: rgba(250, 204, 21, 0.12);
-    }
-
-    /* ================= MODALES ================= */
-    .modal-backdrop {
+    /* Partículas ambientales */
+    .bg-particles {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
     }
-    .modal-card {
-      width: 100%;
-      max-width: 660px;
-      background: #111c33;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 26px;
-      padding: 26px;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .cat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 18px;
+    .bg-particles span {
+      position: absolute;
       border-radius: 999px;
-      font-family: "Outfit", sans-serif;
-      font-size: 0.9rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.12);
+      animation: floatParticle 18s linear infinite;
     }
-    .qr-panel {
-      display: grid;
-      grid-template-columns: 248px 1fr;
-      gap: 20px;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 18px;
+    @keyframes floatParticle {
+      0% { transform: translateY(105vh) scale(0.7); opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
     }
-    #qrcode-box {
-      width: 240px;
-      height: 240px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 14px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #qrcode-box img { display: none !important; }
-    #qrcode-box canvas { display: block !important; width: 212px !important; height: 212px !important; }
 
-    .timer-ring {
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      border: 7px solid #22c55e;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Outfit", sans-serif;
-      font-size: 2rem;
-      font-weight: 900;
-      margin: 0 auto;
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.72);
     }
-    .timer-ring.warning { border-color: #eab308; color: #fde047; }
-    .timer-ring.danger { border-color: #ef4444; color: #fca5a5; }
+
+    /* Botones TV Pro */
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 26px -6px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); filter: brightness(1.08); }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fde047 0%, #eab308 60%, #ca8a04 100%);
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 10px 28px -6px rgba(234, 179, 8, 0.55);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-gold:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); }
+    .btn-gold:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 24px -6px rgba(34, 197, 94, 0.5);
+      transition: transform 0.18s ease, filter 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-success:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 24px -6px rgba(239, 68, 68, 0.5);
+      transition: transform 0.18s ease, filter 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-danger:hover { transform: translateY(-2px); filter: brightness(1.08); }
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      transition: background 0.18s ease, transform 0.16s ease;
+      cursor: pointer;
     }
-    .btn-reveal {
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .pill-btn.active {
       background: linear-gradient(135deg, #0ea5e9, #2563eb);
       color: #fff;
-      padding: 11px 16px;
-      border-radius: 11px;
-      font-size: 0.92rem;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.5);
+      transform: scale(1.03);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #94a3b8;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .tab-btn:hover { color: #e2e8f0; }
+    .tab-btn.active {
+      color: #fde047;
+      border-bottom-color: #fde047;
+      background: rgba(253, 224, 71, 0.08);
+    }
+
+    /* Fondo azul eléctrico estilo Party & Co Junior */
+    .board-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(254, 240, 138, 0.45) 0%, rgba(56, 189, 248, 0.16) 30%, transparent 56%),
+        radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px),
+        repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 2px, transparent 2px, transparent 48px),
+        radial-gradient(circle at 50% 50%, #38bdf8 0%, #0284c7 52%, #075985 100%);
+      background-size: 100% 100%, 26px 26px, 100% 100%, 100% 100%;
+      border: 3px solid rgba(186, 230, 253, 0.65);
+      box-shadow: inset 0 0 70px rgba(2, 6, 23, 0.48), 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .clover-tile { transition: filter 0.25s ease; }
+    .clover-tile.landed-glow {
+      filter: drop-shadow(0 0 14px #fff) drop-shadow(0 0 26px #fde047) brightness(1.15);
+    }
+
+    .ripple-ring {
+      animation: rippleOut 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes rippleOut {
+      0% { transform: scale(0.6); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    .token-group {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    /* Dado 3D CSS */
+    .dice-scene {
+      width: 68px;
+      height: 68px;
+      perspective: 260px;
+    }
+    .dice-cube {
       width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.2, 0.85, 0.25, 1.15);
     }
-    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .btn-pass {
-      background: linear-gradient(135deg, #22c55e, #15803d);
+    .dice-face {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), inset 0 -4px 8px rgba(15, 23, 42, 0.14);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      place-items: center;
+    }
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #334155, #0f172a);
+    }
+    .dice-face.f1 { transform: rotateY(0deg) translateZ(34px); }
+    .dice-face.f2 { transform: rotateY(90deg) translateZ(34px); }
+    .dice-face.f3 { transform: rotateX(90deg) translateZ(34px); }
+    .dice-face.f4 { transform: rotateX(-90deg) translateZ(34px); }
+    .dice-face.f5 { transform: rotateY(-90deg) translateZ(34px); }
+    .dice-face.f6 { transform: rotateY(180deg) translateZ(34px); }
+
+    .dice-rolling { animation: diceShake 0.68s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes diceShake {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.18) translateY(-10px); }
+      65% { transform: scale(0.95) translateY(3px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    /* Temporizador circular SVG */
+    .timer-ring-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .timer-ring-wrap svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+    }
+    .timer-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.14);
+      stroke-width: 8;
+    }
+    .timer-ring-fg {
+      fill: none;
+      stroke: #22c55e;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
+    }
+    .timer-num {
+      position: absolute;
+      font-family: 'Outfit', system-ui, sans-serif;
+      font-weight: 900;
+      font-size: 1.85rem;
       color: #fff;
-      padding: 13px;
-      border-radius: 13px;
-      font-size: 1rem;
     }
-    .btn-fail {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      color: #fff;
-      padding: 13px;
-      border-radius: 13px;
-      font-size: 1rem;
+    .timer-ring-wrap.urgent {
+      animation: urgentPulse 0.75s ease-in-out infinite;
     }
-    .forbidden-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
-    .forbidden-item {
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      color: #fecaca;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 800;
-      text-decoration: line-through;
+    @keyframes urgentPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+      50% { transform: scale(1.08); filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.85)); }
     }
-    .answer-box {
-      background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.5);
-      color: #bbf7d0;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin-top: 8px;
+
+    /* Recuadro del código QR: un único canvas 220x220px dentro de 252x252px */
+    #qrcode-box {
+      width: 252px;
+      height: 252px;
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.6);
+      border: 4px solid rgba(125, 211, 252, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    #qr-container {
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Ocultar siempre cualquier <img> duplicado que genere qrcode.js */
+    #qr-container img,
+    #qrcode-box img {
+      display: none !important;
+    }
+    #qr-container canvas,
+    #qrcode-box canvas {
+      display: block !important;
+      width: 220px !important;
+      height: 220px !important;
+      margin: 0 auto !important;
+      border-radius: 6px;
+    }
+
+    .modal-pop {
+      animation: modalPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 250;
+      pointer-events: none;
+      animation: toastIn 0.25s ease;
+    }
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translate(-50%, -14px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .nice-scroll::-webkit-scrollbar-track { background: transparent; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 999px; }
+
+    input[type="text"], input[type="number"] { user-select: text; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   </style>
 </head>
 <body>
 
-  <!-- ================= PANTALLA 1: CONFIGURACIÓN ================= -->
-  <div id="setup-screen" class="screen">
-    <div class="setup-wrapper">
-      <div class="setup-left">
-        <div class="brand-row">
-          <div class="brand-left">
-            <div class="brand-logo">🎉</div>
-            <div>
-              <div class="brand-title font-display">Party Night TV</div>
-              <div class="brand-sub">Edición Trébol QR · 250 tarjetas de cultura general media</div>
-            </div>
+  <!-- Partículas ambientales -->
+  <div class="bg-particles" id="bg-particles"></div>
+
+  <!-- Aviso flotante -->
+  <div id="toast-box" class="hidden toast glass rounded-full px-6 py-2.5 font-display font-extrabold text-sm md:text-base text-white border border-yellow-300/50 shadow-2xl"></div>
+
+  <!-- Confeti de victoria -->
+  <canvas id="confetti-canvas" class="hidden fixed inset-0 pointer-events-none z-[180]"></canvas>
+
+  <!-- ==================== PANTALLA INICIAL (CONFIGURACIÓN) ==================== -->
+  <div id="setup-screen" class="relative z-10 w-full h-screen flex items-center justify-center p-3 md:p-5">
+    <div class="glass w-full max-w-6xl h-[94vh] rounded-3xl p-4 md:p-6 flex flex-col gap-4 overflow-hidden">
+
+      <!-- Cabecera -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-yellow-300 via-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg shadow-amber-500/30">
+            🎉
+          </div>
+          <div>
+            <h1 class="font-display font-black text-2xl md:text-3xl tracking-tight bg-gradient-to-r from-white via-sky-200 to-yellow-200 bg-clip-text text-transparent">
+              Party Night TV
+            </h1>
+            <p class="text-xs text-slate-400 font-semibold">Edición Trébol QR · 250 tarjetas de cultura general media</p>
           </div>
         </div>
-
-        <div class="tabs">
-          <button class="tab-btn active" data-tab="tab-teams">👥 Equipos <span id="badge-teams" class="tab-badge">2/10</span></button>
-          <button class="tab-btn" data-tab="tab-players">👤 Jugadores <span id="badge-players" class="tab-badge">5</span></button>
-          <button class="tab-btn" data-tab="tab-ranking">🏆 Ranking</button>
-        </div>
-
-        <!-- TAB EQUIPOS -->
-        <div id="tab-teams" class="tab-content">
-          <div class="teams-toolbar">
-            <span>Pulsa los chips de jugadores para asignarlos o quitarlos de cada equipo.</span>
-            <div style="display:flex;gap:8px;">
-              <button id="btn-random-assign" class="btn-mini-gold">🎲 Repartir al azar</button>
-              <button id="btn-add-team" class="btn-mini-blue">+ Añadir equipo</button>
-            </div>
-          </div>
-          <div id="teams-grid" class="teams-grid"></div>
-        </div>
-
-        <!-- TAB JUGADORES -->
-        <div id="tab-players" class="tab-content hidden">
-          <div class="player-form">
-            <div>
-              <label class="field-lbl">Avatar</label>
-              <select id="new-player-avatar">
-                <option value="👨">👨</option>
-                <option value="👩">👩</option>
-                <option value="🧑">🧑</option>
-                <option value="👧">👧</option>
-                <option value="👴">👴</option>
-                <option value="👵">👵</option>
-                <option value="😎">😎</option>
-                <option value="🤖">🤖</option>
-              </select>
-            </div>
-            <div style="flex:1;">
-              <label class="field-lbl">Nombre del jugador</label>
-              <input id="new-player-name" type="text" placeholder="Ej: Papá, Lucía, Carlos..." style="width:100%;" />
-            </div>
-            <button id="btn-save-player" class="btn-mini-gold" style="padding:10px 16px;font-size:0.88rem;">+ Guardar</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);margin-bottom:10px;">
-            <span>Guardados automáticamente en este navegador.</span>
-            <span style="color:#60a5fa;">Edita o borra cuando quieras</span>
-          </div>
-          <div id="players-grid" class="players-grid"></div>
-        </div>
-
-        <!-- TAB RANKING -->
-        <div id="tab-ranking" class="tab-content hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;color:var(--muted);">
-            <span>Victorias acumuladas de todas las partidas jugadas.</span>
-            <button id="btn-reset-ranking" class="btn-ghost" style="font-size:0.76rem;padding:6px 10px;">🗑 Reiniciar ranking</button>
-          </div>
-          <div class="ranking-grid">
-            <div class="ranking-box">
-              <div class="cfg-title" style="color:#7dd3fc;">🛡 Equipos</div>
-              <div id="ranking-teams-list"></div>
-            </div>
-            <div class="ranking-box">
-              <div class="cfg-title" style="color:#fcd34d;">👤 Jugadores</div>
-              <div id="ranking-players-list"></div>
-            </div>
-          </div>
+        <div class="flex items-center gap-2">
+          <button id="setup-sound-btn" type="button" class="btn-ghost px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5">
+            <span id="setup-sound-icon">🔊</span><span class="hidden sm:inline">Sonido</span>
+          </button>
+          <button id="setup-fs-btn" type="button" class="btn-ghost px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5">
+            <span>⛶</span><span class="hidden sm:inline">Pantalla completa</span>
+          </button>
         </div>
       </div>
 
-      <!-- COLUMNA DERECHA -->
-      <div class="setup-right">
-        <div>
-          <div class="cfg-block">
-            <div class="cfg-title"><span>Número de casillas</span></div>
-            <div id="tiles-pills" class="pill-group">
-              <button class="pill-opt" data-val="30">30</button>
-              <button class="pill-opt active" data-val="40">40</button>
-              <button class="pill-opt" data-val="50">50</button>
-              <button class="pill-opt" data-val="60">60</button>
-            </div>
+      <!-- Cuerpo principal -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0 flex-1 overflow-hidden">
+
+        <!-- Izquierda: 3 Pestañas -->
+        <div class="lg:col-span-8 flex flex-col min-h-0 bg-slate-950/45 rounded-2xl border border-white/10 overflow-hidden">
+          <div class="flex border-b border-white/10">
+            <button id="tab-teams-btn" type="button" class="tab-btn active flex-1 py-3 px-2 font-display font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5">
+              🛡️ Equipos <span id="teams-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300 border border-sky-400/30">2/10</span>
+            </button>
+            <button id="tab-players-btn" type="button" class="tab-btn flex-1 py-3 px-2 font-display font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5">
+              👤 Jugadores <span id="saved-players-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 border border-yellow-400/30">5</span>
+            </button>
+            <button id="tab-ranking-btn" type="button" class="tab-btn flex-1 py-3 px-2 font-display font-extrabold text-xs sm:text-sm md:text-base flex items-center justify-center gap-1.5">
+              🏆 Ranking
+            </button>
           </div>
 
-          <div class="cfg-block">
-            <div class="cfg-title">
-              <span>Tiempo por turno</span>
-              <span id="timer-display-cfg" style="color:#fde047;font-size:0.88rem;">45 seg</span>
+          <!-- PANEL EQUIPOS -->
+          <div id="panel-teams" class="flex-1 flex flex-col min-h-0 p-3.5 gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs text-slate-400 font-semibold">Pulsa los chips de jugadores para asignarlos o quitarlos de cada equipo.</p>
+              <div class="flex items-center gap-2">
+                <button id="randomize-teams-btn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-extrabold text-yellow-300 border-yellow-400/30">
+                  🔀 Repartir al azar
+                </button>
+                <button id="add-team-btn" type="button" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-extrabold">
+                  + Añadir equipo
+                </button>
+              </div>
             </div>
-            <div id="timer-pills" class="pill-group">
-              <button class="pill-opt" data-val="30">30s</button>
-              <button class="pill-opt active" data-val="45">45s</button>
-              <button class="pill-opt" data-val="60">60s</button>
-              <button class="pill-opt" data-val="90">90s</button>
-            </div>
-            <input id="timer-slider" type="range" min="15" max="120" step="5" value="45" />
+            <div id="teams-list" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 md:grid-cols-2 gap-2.5 pr-1 content-start"></div>
           </div>
 
-          <div class="cfg-block">
-            <div class="cfg-title"><span>Las 6 casillas del trébol</span></div>
-            <div class="cat-legend">
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#0284c7"></span>Preguntas</div>
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#7e22ce"></span>Definición</div>
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#eab308"></span>Mímica</div>
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#ea580c"></span>Tararear</div>
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#16a34a"></span>Dibujar</div>
-              <div class="cat-legend-item"><span class="cat-dot" style="background:#facc15"></span>Tira Otra Vez</div>
+          <!-- PANEL JUGADORES -->
+          <div id="panel-players" class="hidden flex-1 flex flex-col min-h-0 p-3.5 gap-3">
+            <form id="player-form" class="bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-wrap items-center gap-2.5">
+              <input id="player-edit-id" type="hidden" value="" />
+              <div class="flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Avatar</span>
+                <select id="player-avatar-select" class="bg-slate-900 border border-white/20 rounded-xl px-2.5 py-2 text-lg outline-none focus:border-sky-400 cursor-pointer"></select>
+              </div>
+              <div class="flex-1 min-w-[160px] flex flex-col gap-1">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Nombre del jugador</span>
+                <input id="player-name-input" type="text" maxlength="20" placeholder="Ej: Papá, Lucía, Carlos..." class="bg-slate-900 border border-white/20 rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none focus:border-sky-400" required />
+              </div>
+              <div class="flex items-end gap-2 self-end">
+                <button id="player-save-btn" type="submit" class="btn-gold px-4 py-2 rounded-xl font-display font-black text-sm">
+                  + Guardar
+                </button>
+                <button id="player-cancel-edit-btn" type="button" class="hidden btn-ghost px-3 py-2 rounded-xl font-bold text-sm">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+            <div class="text-xs text-slate-400 font-semibold flex items-center justify-between">
+              <span>Guardados automáticamente en este navegador.</span>
+              <span class="text-sky-300">Edita o borra cuando quieras</span>
             </div>
+            <div id="saved-players-list" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 pr-1 content-start"></div>
+          </div>
+
+          <!-- PANEL RANKING -->
+          <div id="panel-ranking" class="hidden flex-1 flex flex-col min-h-0 p-3.5 gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs text-slate-400 font-semibold">Victorias acumuladas de todas las partidas jugadas.</p>
+              <button id="reset-ranking-btn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-300 border-rose-400/30">
+                🗑️ Reiniciar ranking
+              </button>
+            </div>
+            <div id="ranking-content" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 md:grid-cols-2 gap-3 pr-1 content-start"></div>
           </div>
         </div>
 
-        <button id="btn-start-game" class="btn-start">🎉 Empezar Partida</button>
+        <!-- Derecha: Reglas de partida -->
+        <div class="lg:col-span-4 flex flex-col justify-between gap-3.5 bg-slate-950/45 rounded-2xl border border-white/10 p-4">
+          <div class="flex flex-col gap-4">
+            <!-- Casillas -->
+            <div>
+              <label class="font-display font-extrabold text-xs text-slate-300 uppercase tracking-wider mb-2 block">
+                🗺️ Número de casillas
+              </label>
+              <div class="grid grid-cols-4 gap-2" id="length-pills">
+                <button type="button" class="pill-btn py-2.5 rounded-xl font-display font-black text-base" data-len="30">30</button>
+                <button type="button" class="pill-btn py-2.5 rounded-xl font-display font-black text-base active" data-len="40">40</button>
+                <button type="button" class="pill-btn py-2.5 rounded-xl font-display font-black text-base" data-len="50">50</button>
+                <button type="button" class="pill-btn py-2.5 rounded-xl font-display font-black text-base" data-len="60">60</button>
+              </div>
+            </div>
+
+            <!-- Tiempo personalizable -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="font-display font-extrabold text-xs text-slate-300 uppercase tracking-wider">
+                  ⏱️ Tiempo por turno
+                </label>
+                <div class="flex items-center gap-1 bg-white/10 border border-white/20 rounded-full px-3 py-0.5">
+                  <input id="custom-time-input" type="number" min="15" max="180" value="45" class="w-10 bg-transparent text-center font-display font-black text-yellow-300 text-sm outline-none" />
+                  <span class="text-xs font-bold text-slate-300">seg</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-4 gap-2 mb-2.5" id="time-pills">
+                <button type="button" class="pill-btn py-1.5 rounded-xl font-display font-bold text-sm" data-time="30">30s</button>
+                <button type="button" class="pill-btn py-1.5 rounded-xl font-display font-bold text-sm active" data-time="45">45s</button>
+                <button type="button" class="pill-btn py-1.5 rounded-xl font-display font-bold text-sm" data-time="60">60s</button>
+                <button type="button" class="pill-btn py-1.5 rounded-xl font-display font-bold text-sm" data-time="90">90s</button>
+              </div>
+              <input id="time-slider" type="range" min="15" max="180" step="5" value="45" class="w-full accent-sky-400 cursor-pointer" />
+            </div>
+
+            <!-- Las 6 casillas -->
+            <div>
+              <div class="font-display font-extrabold text-xs text-slate-400 uppercase tracking-wider mb-2">Las 6 casillas del trébol</div>
+              <div class="grid grid-cols-2 gap-1.5 text-xs font-bold">
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-sky-500/40"><span class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></span>Preguntas</div>
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-purple-500/40"><span class="w-2.5 h-2.5 rounded-full bg-[#7e22ce]"></span>Definición</div>
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-yellow-500/40"><span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span>Mímica</div>
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-orange-500/40"><span class="w-2.5 h-2.5 rounded-full bg-[#ea580c]"></span>Tararear</div>
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-green-500/40"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Dibujar</div>
+                <div class="flex items-center gap-2 bg-white/5 rounded-lg px-2.5 py-1.5 border border-slate-400/50"><span class="w-2.5 h-2.5 rounded-full bg-[#64748b]"></span>Tira Otra Vez</div>
+              </div>
+            </div>
+          </div>
+
+          <button id="start-game-btn" type="button" class="btn-gold w-full py-3.5 rounded-2xl font-display font-black text-xl tracking-wide flex items-center justify-center gap-2">
+            <span>🚀</span> Empezar Partida
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= PANTALLA 2: TABLERO ================= -->
-  <div id="game-screen" class="screen hidden">
-    <div class="board-stage">
-      <div class="board-topbar">
-        <span>🎉 Party Night TV</span>
-        <span id="badge-board-count" style="background:rgba(56,189,248,0.22);color:#7dd3fc;padding:2px 9px;border-radius:999px;font-size:0.74rem;">40 casillas</span>
+  <!-- ==================== PANTALLA DE JUEGO ==================== -->
+  <div id="game-screen" class="hidden relative z-10 w-full h-screen p-2.5 md:p-3.5 flex gap-3 overflow-hidden">
+
+    <!-- Tablero (izquierda) -->
+    <div class="flex-1 flex flex-col gap-2 min-w-0 min-h-0">
+      <div class="glass rounded-2xl px-4 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🎉</span>
+          <span class="font-display font-black text-base md:text-lg tracking-tight text-white">Party Night TV</span>
+          <span id="board-size-badge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">40 casillas</span>
+        </div>
+        <div class="hidden xl:flex items-center gap-3 text-xs font-bold text-slate-200">
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#0284c7]"></i>Preguntas</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#7e22ce]"></i>Definición</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></i>Mímica</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#ea580c]"></i>Tararear</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></i>Dibujar</span>
+          <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-[#64748b]"></i>Tira Otra Vez</span>
+        </div>
       </div>
-      <svg id="board-svg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <div class="board-stage flex-1 rounded-3xl p-2 flex items-center justify-center min-h-0 overflow-hidden">
+        <svg id="clover-svg" class="w-full h-full block" viewBox="0 0 1000 760" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
     </div>
 
-    <aside class="game-sidebar">
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="side-card">
-          <div class="field-lbl" style="margin-bottom:6px;">Turno actual</div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div id="turn-icon" class="team-icon-box" style="background:#ef4444;">❤</div>
-            <div style="min-width:0;">
-              <div id="turn-name" style="font-weight:900;font-size:1.05rem;">Equipo Rojo</div>
-              <div id="turn-players" style="font-size:0.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Papá · Mamá</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="side-card">
-          <div class="dice-row">
-            <div id="dice-box" class="dice-box">•</div>
-            <div style="text-align:right;">
-              <div class="field-lbl">Resultado</div>
-              <div id="dice-result" style="font-family:Outfit,sans-serif;font-size:1.8rem;font-weight:900;color:#fde047;">-</div>
-            </div>
-          </div>
-          <button id="btn-roll" class="btn-roll">🎲 Tirar dado</button>
-        </div>
-
-        <div>
-          <div class="field-lbl" style="margin-bottom:8px;">Clasificación</div>
-          <div id="standings-list" class="standings-list"></div>
+    <!-- Barra lateral derecha -->
+    <aside class="glass w-72 xl:w-80 rounded-3xl p-3.5 flex flex-col gap-3 min-h-0">
+      <!-- Turno actual -->
+      <div class="rounded-2xl p-3 bg-gradient-to-br from-slate-800/90 to-slate-900/90 border border-white/15 flex items-center gap-3 shadow-lg">
+        <div id="turn-avatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border-2 border-white/60 shadow-md shrink-0">🦁</div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300">Turno actual</div>
+          <div id="turn-name" class="font-display font-black text-lg text-white truncate">Equipo 1</div>
+          <div id="turn-members" class="text-[11px] font-semibold text-slate-300 truncate"></div>
+          <div id="turn-pos-text" class="text-[11px] font-semibold text-slate-400">Salida</div>
         </div>
       </div>
 
-      <button id="btn-back-menu" class="btn-ghost" style="width:100%;">← Menú principal</button>
+      <!-- Dado 3D + Botón tirar -->
+      <div class="rounded-2xl p-3.5 bg-slate-950/45 border border-white/10 flex flex-col items-center gap-3">
+        <div class="flex items-center gap-4">
+          <div class="dice-scene">
+            <div class="dice-cube" id="dice-cube">
+              <div class="dice-face f1"><span class="pip" style="grid-area:2/2"></span></div>
+              <div class="dice-face f2"><span class="pip" style="grid-area:1/1"></span><span class="pip" style="grid-area:3/3"></span></div>
+              <div class="dice-face f3"><span class="pip" style="grid-area:1/1"></span><span class="pip" style="grid-area:2/2"></span><span class="pip" style="grid-area:3/3"></span></div>
+              <div class="dice-face f4"><span class="pip" style="grid-area:1/1"></span><span class="pip" style="grid-area:1/3"></span><span class="pip" style="grid-area:3/1"></span><span class="pip" style="grid-area:3/3"></span></div>
+              <div class="dice-face f5"><span class="pip" style="grid-area:1/1"></span><span class="pip" style="grid-area:1/3"></span><span class="pip" style="grid-area:2/2"></span><span class="pip" style="grid-area:3/1"></span><span class="pip" style="grid-area:3/3"></span></div>
+              <div class="dice-face f6"><span class="pip" style="grid-area:1/1"></span><span class="pip" style="grid-area:2/1"></span><span class="pip" style="grid-area:3/1"></span><span class="pip" style="grid-area:1/3"></span><span class="pip" style="grid-area:2/3"></span><span class="pip" style="grid-area:3/3"></span></div>
+            </div>
+          </div>
+          <div class="text-center">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Resultado</div>
+            <div id="dice-result-num" class="font-display font-black text-4xl text-yellow-300 leading-none">-</div>
+          </div>
+        </div>
+        <button id="roll-btn" type="button" class="btn-primary w-full py-3 rounded-xl font-display font-black text-lg tracking-wide">
+          🎲 Tirar dado
+        </button>
+      </div>
+
+      <!-- Clasificación -->
+      <div class="flex-1 flex flex-col min-h-0 bg-slate-950/35 rounded-2xl border border-white/10 p-2.5">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-1 mb-2">Clasificación</div>
+        <div id="scoreboard-list" class="flex-1 overflow-y-auto nice-scroll flex flex-col gap-1.5 pr-1"></div>
+      </div>
+
+      <!-- Controles inferiores -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button id="live-time-btn" type="button" class="btn-ghost py-2 rounded-xl text-xs font-extrabold flex flex-col items-center justify-center" title="Cambiar tiempo">
+          <span>⏱️</span><span id="live-time-label" class="text-[10px] text-yellow-300">45s</span>
+        </button>
+        <button id="live-ranking-btn" type="button" class="btn-ghost py-2 rounded-xl text-base flex items-center justify-center" title="Ver ranking de victorias">🏆</button>
+        <button id="sound-btn" type="button" class="btn-ghost py-2 rounded-xl text-base flex items-center justify-center" title="Silenciar / Activar sonido">🔊</button>
+        <button id="fs-btn" type="button" class="btn-ghost py-2 rounded-xl text-base flex items-center justify-center" title="Pantalla completa">⛶</button>
+        <button id="back-setup-btn" type="button" class="btn-ghost py-2 rounded-xl text-base flex items-center justify-center" title="Volver a configuración">⚙️</button>
+      </div>
     </aside>
   </div>
 
-  <!-- ================= MODAL: QR / PRIVACIDAD ================= -->
-  <div id="card-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div id="card-cat-pill" class="cat-pill"></div>
-      <h2 style="font-size:1.7rem;font-weight:900;">¡No mires la tele! Escanea el QR</h2>
-      <div id="card-subtitle" style="font-size:0.86rem;color:#cbd5e1;margin-top:-6px;"></div>
+  <!-- ==================== MODAL: RANKING EN VIVO ==================== -->
+  <div id="ranking-modal" class="hidden fixed inset-0 z-[96] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass modal-pop rounded-3xl p-6 w-full max-w-2xl max-h-[85vh] flex flex-col gap-4 border border-yellow-400/40">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-black text-2xl text-yellow-300 flex items-center gap-2">🏆 Ranking de Victorias</h3>
+        <button id="close-ranking-modal" type="button" class="btn-ghost w-9 h-9 rounded-full text-sm font-bold">✕</button>
+      </div>
+      <div id="modal-ranking-content" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 md:grid-cols-2 gap-3 pr-1"></div>
+    </div>
+  </div>
 
-      <div id="qr-view" class="qr-panel">
-        <div>
+  <!-- ==================== MODAL: TIEMPO EN VIVO ==================== -->
+  <div id="time-modal" class="hidden fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass modal-pop rounded-3xl p-6 w-full max-w-sm flex flex-col gap-4 border border-white/20">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-black text-xl text-white">⏱️ Tiempo por turno</h3>
+        <button id="close-time-modal" type="button" class="btn-ghost w-8 h-8 rounded-full text-sm font-bold">✕</button>
+      </div>
+      <div class="text-center font-display font-black text-5xl text-yellow-300" id="modal-time-display">45s</div>
+      <div class="grid grid-cols-4 gap-2" id="modal-time-pills">
+        <button type="button" class="pill-btn py-2 rounded-xl font-bold text-sm" data-time="30">30s</button>
+        <button type="button" class="pill-btn py-2 rounded-xl font-bold text-sm active" data-time="45">45s</button>
+        <button type="button" class="pill-btn py-2 rounded-xl font-bold text-sm" data-time="60">60s</button>
+        <button type="button" class="pill-btn py-2 rounded-xl font-bold text-sm" data-time="90">90s</button>
+      </div>
+      <input id="modal-time-slider" type="range" min="15" max="180" step="5" value="45" class="w-full accent-yellow-400 cursor-pointer" />
+      <button id="save-time-modal" type="button" class="btn-gold py-2.5 rounded-xl font-display font-black text-base">Guardar tiempo</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRUEBA FINAL (ELEGIR CATEGORÍA) ==================== -->
+  <div id="final-cat-modal" class="hidden fixed inset-0 z-[102] bg-slate-950/88 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="glass modal-pop rounded-3xl p-7 md:p-9 max-w-2xl w-full text-center flex flex-col items-center gap-5 border-2 border-yellow-400/70">
+      <div class="text-6xl">🏁</div>
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-widest text-yellow-300">¡Último reto para ganar!</div>
+        <h2 id="final-team-title" class="font-display font-black text-3xl text-white mt-1">Equipo 1 llegó a la Meta</h2>
+        <p class="text-slate-300 text-sm md:text-base mt-1 font-medium">
+          Elige 1 de las 5 categorías para la <strong>Prueba Final</strong>. ¡Si acertáis, ganáis la partida!
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 w-full" id="final-cat-buttons">
+        <button type="button" data-cat="preguntas" class="final-cat-btn py-4 px-3 rounded-2xl font-display font-black text-base text-white border border-white/30 shadow-lg hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#0284c7,#0369a1)">❓ Preguntas</button>
+        <button type="button" data-cat="definicion" class="final-cat-btn py-4 px-3 rounded-2xl font-display font-black text-base text-white border border-white/30 shadow-lg hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#7e22ce,#581c87)">⊘ Definición</button>
+        <button type="button" data-cat="mimica" class="final-cat-btn py-4 px-3 rounded-2xl font-display font-black text-base text-slate-900 border border-white/40 shadow-lg hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#facc15,#eab308)">★ Mímica</button>
+        <button type="button" data-cat="tararear" class="final-cat-btn py-4 px-3 rounded-2xl font-display font-black text-base text-white border border-white/30 shadow-lg hover:scale-105 transition cursor-pointer" style="background:linear-gradient(135deg,#f97316,#c2410c)">👄 Tararear</button>
+        <button type="button" data-cat="dibujar" class="final-cat-btn py-4 px-3 rounded-2xl font-display font-black text-base text-white border border-white/30 shadow-lg hover:scale-105 transition sm:col-span-2 md:col-span-1 cursor-pointer" style="background:linear-gradient(135deg,#22c55e,#15803d)">✏️ Dibujar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRIVACIDAD / QR ("¡NO MIRES!") ==================== -->
+  <div id="privacy-modal" class="hidden fixed inset-0 z-[104] bg-slate-950/92 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="glass modal-pop rounded-3xl p-5 md:p-7 max-w-2xl w-full flex flex-col items-center gap-4 border-2 border-white/20">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <div id="priv-cat-pill" class="px-4 py-1.5 rounded-full font-display font-black text-sm uppercase tracking-wider text-white shadow-lg">❓ Preguntas</div>
+        <div id="priv-final-badge" class="hidden px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-display font-black text-xs uppercase">🏁 PRUEBA FINAL</div>
+      </div>
+
+      <div class="text-center">
+        <h2 class="font-display font-black text-2xl md:text-3xl text-white">¡No mires la tele! Escanea el QR</h2>
+        <p id="priv-team-label" class="text-sm font-extrabold text-yellow-300 mt-0.5">Turno de Equipo 1</p>
+        <p id="priv-msg" class="text-slate-300 text-xs md:text-sm font-medium mt-1 max-w-lg"></p>
+      </div>
+
+      <!-- Dos columnas: QR único + Temporizador en vivo -->
+      <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-950/50 border border-white/10 rounded-2xl p-4">
+        <div class="flex flex-col items-center justify-center gap-2">
           <div id="qrcode-box">
-            <div id="qrcode-container"></div>
+            <div id="qr-container"></div>
+            <div id="qr-fallback" class="hidden text-center p-3 max-w-[200px]">
+              <div class="text-3xl mb-1">📵</div>
+              <p class="text-xs font-extrabold text-slate-800 leading-snug">
+                No se pudo cargar el generador QR (sin conexión).
+              </p>
+              <p class="text-[11px] font-semibold text-slate-600 mt-1">
+                Pulsa <strong>“Ver en la tele”</strong> cuando quien adivina cierre los ojos.
+              </p>
+            </div>
           </div>
-          <div style="font-size:0.74rem;color:#94a3b8;margin-top:8px;">📱 Apunta con la cámara para abrir tu tarjeta</div>
+          <span class="text-[11px] font-bold text-slate-300 text-center">📱 Apunta con la cámara para abrir la tarjeta</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div id="timer-ring-qr" class="timer-ring">45</div>
-          <div style="display:flex;gap:8px;justify-content:center;">
-            <button id="btn-timer-toggle-qr" class="btn-ghost">▶ Iniciar</button>
-            <button id="btn-timer-reset-qr" class="btn-ghost">↺ Reiniciar</button>
+
+        <div class="flex flex-col items-center justify-center gap-3">
+          <div id="priv-timer-wrap" class="timer-ring-wrap">
+            <svg viewBox="0 0 100 100">
+              <circle class="timer-ring-bg" cx="50" cy="50" r="42" />
+              <circle class="timer-ring-fg" id="priv-timer-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="0" />
+            </svg>
+            <div class="timer-num" id="priv-timer-num">45</div>
           </div>
-          <button id="btn-reveal-card" class="btn-reveal">👁 Ver en la tele</button>
-          <button id="btn-swap-card" class="btn-ghost" style="font-size:0.8rem;">🔄 Cambiar tarjeta</button>
+          <div class="w-full grid grid-cols-2 gap-2">
+            <button id="priv-timer-toggle-btn" type="button" class="btn-ghost py-2.5 rounded-xl font-display font-extrabold text-sm">▶️ Iniciar</button>
+            <button id="priv-timer-reset-btn" type="button" class="btn-ghost py-2.5 rounded-xl font-display font-extrabold text-sm">↺ Reiniciar</button>
+          </div>
+          <button id="reveal-card-btn" type="button" class="btn-primary w-full py-3 rounded-xl font-display font-black text-base">
+            👁️ Ver en la tele
+          </button>
         </div>
       </div>
 
-      <div id="reveal-view" class="hidden" style="background:rgba(255,255,255,0.04);border-radius:18px;padding:20px;">
-        <div id="timer-ring-tv" class="timer-ring" style="width:76px;height:76px;font-size:1.55rem;margin-bottom:10px;">45</div>
-        <div id="card-main-text" style="font-family:Outfit,sans-serif;font-size:1.85rem;font-weight:800;line-height:1.25;"></div>
-        <div id="card-extra-tv"></div>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
-          <button id="btn-timer-toggle-tv" class="btn-ghost">▶ Iniciar</button>
-          <button id="btn-timer-reset-tv" class="btn-ghost">↺ Reiniciar</button>
-          <button id="btn-hide-card" class="btn-ghost">📱 Volver al QR</button>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <button id="btn-card-pass" class="btn-pass">✅ ¡Acertado!</button>
-        <button id="btn-card-fail" class="btn-fail">✖ Fallado</button>
+      <!-- Botones rápidos de resolución -->
+      <div class="w-full grid grid-cols-2 gap-2.5">
+        <button id="priv-pass-btn" type="button" class="btn-success py-2.5 rounded-xl font-display font-black text-sm">✅ ¡Acertado!</button>
+        <button id="priv-fail-btn" type="button" class="btn-danger py-2.5 rounded-xl font-display font-black text-sm">❌ Fallado</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: PRUEBA FINAL ================= -->
-  <div id="final-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="cat-pill" style="background:linear-gradient(135deg,#fde047,#eab308);color:#0f172a;">🏆 PRUEBA FINAL</div>
-      <h2 style="font-size:1.65rem;">¡Habéis llegado a la Meta!</h2>
-      <p style="color:#cbd5e1;font-size:0.9rem;">Elegid una categoría para ganar la partida:</p>
-      <div id="final-cat-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+  <!-- ==================== MODAL: TARJETA REVELADA EN LA TELE ==================== -->
+  <div id="card-modal" class="hidden fixed inset-0 z-[108] bg-slate-950/92 backdrop-blur-lg flex items-center justify-center p-4">
+    <div id="card-shell" class="glass modal-pop rounded-3xl p-6 md:p-8 max-w-2xl w-full flex flex-col items-center gap-4 border-2 border-white/25">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div id="card-cat-pill" class="px-4 py-1.5 rounded-full font-display font-black text-sm uppercase tracking-wider text-white shadow-lg">❓ Preguntas</div>
+          <div id="card-final-badge" class="hidden px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-display font-black text-xs uppercase">🏁 PRUEBA FINAL</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="swap-card-btn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-extrabold text-sky-300 border-sky-400/30">
+            🔄 Cambiar pregunta
+          </button>
+          <button id="quick-hide-btn" type="button" class="btn-ghost px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-yellow-300 border-yellow-400/30">
+            📱 Volver al QR / Ocultar
+          </button>
+        </div>
+      </div>
+
+      <div id="card-text" class="font-display font-black text-2xl md:text-4xl text-white text-center leading-tight py-2">...</div>
+
+      <div id="forbidden-list" class="hidden flex flex-wrap items-center justify-center gap-2"></div>
+      <div id="card-tip" class="hidden text-xs font-extrabold uppercase tracking-wider text-slate-400"></div>
+
+      <!-- Respuesta correcta (Preguntas) -->
+      <div id="answer-box" class="hidden bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-display font-black text-xl px-5 py-2.5 rounded-2xl text-center"></div>
+      <button id="show-answer-btn" type="button" class="hidden btn-ghost px-5 py-2 rounded-xl text-sm font-extrabold text-sky-300 border-sky-400/40">
+        👁️ Ver respuesta correcta
+      </button>
+
+      <!-- Temporizador circular -->
+      <div class="timer-ring-wrap" id="timer-wrap">
+        <svg viewBox="0 0 100 100">
+          <circle class="timer-ring-bg" cx="50" cy="50" r="42" />
+          <circle class="timer-ring-fg" id="timer-fg" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="0" />
+        </svg>
+        <div class="timer-num" id="timer-num">45</div>
+      </div>
+
+      <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-1">
+        <button id="timer-toggle-btn" type="button" class="btn-ghost py-3 rounded-2xl font-display font-extrabold text-base">▶️ Iniciar</button>
+        <button id="pass-btn" type="button" class="btn-success py-3 rounded-2xl font-display font-black text-base">✅ ¡Acertado!</button>
+        <button id="fail-btn" type="button" class="btn-danger py-3 rounded-2xl font-display font-black text-base">❌ Fallado</button>
+      </div>
     </div>
   </div>
 
-  <!-- ================= MODAL: VICTORIA ================= -->
-  <div id="win-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div style="font-size:3.5rem;">🏆</div>
-      <h2 id="win-team-name" style="font-size:2.1rem;color:#fde047;"></h2>
-      <p style="color:#cbd5e1;">¡Victoria guardada en el ranking!</p>
-      <div class="action-row">
-        <button id="btn-win-again" class="btn-start">Jugar otra vez</button>
-        <button id="btn-win-menu" class="btn-ghost">Menú principal</button>
+  <!-- ==================== MODAL: VICTORIA ==================== -->
+  <div id="win-modal" class="hidden fixed inset-0 z-[125] bg-slate-950/90 backdrop-blur-lg flex items-center justify-center p-4">
+    <div class="glass modal-pop rounded-3xl p-8 md:p-10 max-w-lg w-full text-center flex flex-col items-center gap-5 border-2 border-yellow-400/70">
+      <div class="text-7xl">🏆</div>
+      <div id="win-avatar" class="w-24 h-24 rounded-full flex items-center justify-center text-5xl border-4 border-yellow-300 shadow-xl">🦁</div>
+      <div>
+        <div class="text-sm font-extrabold uppercase tracking-widest text-yellow-300">¡Campeones de la noche!</div>
+        <h2 id="win-name" class="font-display font-black text-4xl text-white mt-1">Equipo 1</h2>
+        <p id="win-members" class="text-sm font-bold text-slate-300 mt-1"></p>
+        <p class="text-xs font-extrabold text-emerald-300 mt-2">✅ Victoria sumada al Ranking histórico</p>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 w-full">
+        <button id="play-again-btn" type="button" class="btn-gold flex-1 py-3.5 rounded-2xl font-display font-black text-lg">🔄 Volver a jugar</button>
+        <button id="win-setup-btn" type="button" class="btn-ghost flex-1 py-3.5 rounded-2xl font-display font-black text-lg">⚙️ Configurar</button>
       </div>
     </div>
   </div>
 
   <script>
-    const QR_BASE_URL = "https://daniruiz273.github.io/party-tv/tarjeta.html";
+    (function () {
+      "use strict";
 
-    const TEAM_STYLES = [
-      { name: "Equipo Rojo", color: "#ef4444", icon: "❤" },
-      { name: "Equipo Azul", color: "#3b82f6", icon: "⚡" },
-      { name: "Equipo Verde", color: "#22c55e", icon: "🍀" },
-      { name: "Equipo Amarillo", color: "#eab308", icon: "★" },
-      { name: "Equipo Morado", color: "#a855f7", icon: "💎" },
-      { name: "Equipo Naranja", color: "#f97316", icon: "🔥" },
-      { name: "Equipo Rosa", color: "#ec4899", icon: "🎵" },
-      { name: "Equipo Cian", color: "#06b6d4", icon: "🌊" },
-      { name: "Equipo Lima", color: "#84cc16", icon: "🎯" },
-      { name: "Equipo Blanco", color: "#e2e8f0", icon: "👑" }
-    ];
+      /* =====================================================================
+         1. CONSTANTES Y CATEGORÍAS (SOLO 6 TIPOS EN TODO EL TABLERO)
+         ===================================================================== */
+      const QR_BASE_URL = "https://daniruiz273.github.io/party-tv/tarjeta.html";
+      const STORAGE_KEY_PLAYERS = "party_night_tv_players";
+      const STORAGE_KEY_RANKING = "party_night_tv_ranking";
 
-    const CATS = {
-      PREGUNTAS:  { name: "Preguntas",  color: "#0284c7", icon: "?", label: "Cultura general media" },
-      DEFINICION: { name: "Definición", color: "#7e22ce", icon: "⊘", label: "Define sin decir las prohibidas" },
-      MIMICA:     { name: "Mímica",     color: "#eab308", icon: "★", label: "Haz mímica sin hablar" },
-      TARAREAR:   { name: "Tararear",   color: "#ea580c", icon: "👄", label: "Tararea la canción (la la la, na na na...). ¡No digas la letra!" },
-      DIBUJAR:    { name: "Dibujar",    color: "#16a34a", icon: "✏️", label: "Dibuja sin letras ni números" },
-      ROLL:       { name: "Tira Otra Vez", color: "#334155", icon: "🎲", label: "Tira Otra Vez" }
-    };
-    const CAT_KEYS = ["PREGUNTAS", "DEFINICION", "MIMICA", "TARAREAR", "DIBUJAR"];
+      const AVATAR_OPTIONS = [
+        "👨", "👩", "🧑", "👧", "👦", "👴", "👵", "🧔", "👱‍♀️", "🧑‍🦰",
+        "🦁", "🐯", "🐼", "🦊", "🐸", "🦄", "🐧", "🐶", "🐱", "🐵",
+        "🚀", "🔥", "⚡", "👑", "🎯", "🎸", "🍕", "🌮", "🍿", "🎲"
+      ];
 
-    const DECK_SOURCE = {
-      PREGUNTAS: [
-        { t: "¿Cuál es la capital de Italia?", a: "Roma" },
-        { t: "¿En qué país se encuentra la Torre Eiffel?", a: "Francia" },
-        { t: "¿Qué planeta es el más cercano al Sol?", a: "Mercurio" },
-        { t: "¿Cuántos días tiene un año bisiesto?", a: "366" },
-        { t: "¿Qué selección ganó el Mundial de Fútbol de 2022?", a: "Argentina" },
-        { t: "¿Quién pintó la Mona Lisa?", a: "Leonardo da Vinci" },
-        { t: "¿Cuál es el río que pasa por Sevilla y Córdoba?", a: "Guadalquivir" },
-        { t: "¿Qué actor interpreta a Iron Man en Marvel?", a: "Robert Downey Jr." },
-        { t: "¿Cuál es el océano más grande del mundo?", a: "Océano Pacífico" },
-        { t: "¿En qué ciudad está la Sagrada Familia?", a: "Barcelona" },
-        { t: "¿Cuántos colores tiene el arcoíris?", a: "7" },
-        { t: "¿Qué gas respiramos los humanos para vivir?", a: "Oxígeno" },
-        { t: "¿Quién escribió 'Harry Potter'?", a: "J. K. Rowling" },
-        { t: "¿Cuál es la capital de Reino Unido?", a: "Londres" },
-        { t: "¿En qué año ganó España su primer Mundial de fútbol masculino?", a: "2010" },
-        { t: "¿Qué animal es conocido como el 'rey de la selva'?", a: "El león" },
-        { t: "¿Qué continente es el más grande del planeta?", a: "Asia" },
-        { t: "¿Cómo se llama el estadio del Real Madrid?", a: "Santiago Bernabéu" },
-        { t: "¿Qué película de Disney tiene la canción 'Suéltalo'?", a: "Frozen" },
-        { t: "¿Cuál es la capital de Alemania?", a: "Berlín" },
-        { t: "¿Qué moneda se usa en Estados Unidos?", a: "Dólar" },
-        { t: "¿Cuántos lados tiene un hexágono?", a: "6" },
-        { t: "¿De qué país es originaria la pizza?", a: "Italia" },
-        { t: "¿Cuál es el idioma más hablado en Brasil?", a: "Portugués" },
-        { t: "¿En qué ciudad española se celebra la Feria de Abril?", a: "Sevilla" },
-        { t: "¿Qué planeta es famoso por sus grandes anillos?", a: "Saturno" },
-        { t: "¿Cuántos minutos tiene una hora y media?", a: "90" },
-        { t: "¿Qué país tiene una hoja de arce en su bandera?", a: "Canadá" },
-        { t: "¿Cuál es la montaña más alta del mundo?", a: "Everest" },
-        { t: "¿Qué tipo de comida es el sushi?", a: "Japonesa" },
-        { t: "¿Cuántos jugadores por equipo hay en un partido de fútbol?", a: "11" },
-        { t: "¿Cuál es el hueso más largo del cuerpo humano?", a: "El fémur" },
-        { t: "¿En qué país se encuentran las pirámides de Giza?", a: "Egipto" },
-        { t: "¿Qué superhéroe escala paredes y lanza telarañas?", a: "Spider-Man" },
-        { t: "¿Cuál es la capital de Argentina?", a: "Buenos Aires" },
-        { t: "¿De qué fruta se hace el guacamole?", a: "Aguacate" },
-        { t: "¿Qué instrumento musical tiene 88 teclas?", a: "El piano" },
-        { t: "¿Qué serie española popularizó las máscaras de Dalí?", a: "La Casa de Papel" },
-        { t: "¿En qué estación del año caen las hojas?", a: "Otoño" },
-        { t: "¿Cuál es el mamífero más grande del mundo?", a: "Ballena azul" },
-        { t: "¿Qué ciudad es la capital de Japón?", a: "Tokio" },
-        { t: "¿Cómo se llama el hermano de Mario Bros?", a: "Luigi" },
-        { t: "¿Qué país está al oeste de España?", a: "Portugal" },
-        { t: "¿En qué deporte brilla Carlos Alcaraz?", a: "Tenis" },
-        { t: "¿Cuál es el símbolo químico del agua?", a: "H2O" },
-        { t: "¿Quién canta la sesión BZRP #52 ('Quédate')?", a: "Quevedo" },
-        { t: "¿Cuál es la capital de Canadá?", a: "Ottawa" },
-        { t: "¿Qué metal es líquido a temperatura ambiente?", a: "Mercurio" },
-        { t: "¿En qué país está el Museo Guggenheim en España?", a: "Bilbao" },
-        { t: "¿Cuál es la moneda de Japón?", a: "Yen" }
-      ],
-      DEFINICION: [
-        { t: "Microondas", p: ["Calentar", "Comida", "Cocina", "Ondas"] },
-        { t: "Pasaporte", p: ["Viajar", "País", "Documento", "Frontera"] },
-        { t: "Submarino", p: ["Agua", "Barco", "Debajo", "Mar"] },
-        { t: "Paracaídas", p: ["Saltar", "Avión", "Caer", "Tela"] },
-        { t: "Termómetro", p: ["Fiebre", "Temperatura", "Grados", "Enfermo"] },
-        { t: "Brújula", p: ["Norte", "Mapa", "Perderse", "Aguja"] },
-        { t: "Semáforo", p: ["Rojo", "Verde", "Coche", "Calle"] },
-        { t: "Ascensor", p: ["Subir", "Bajar", "Edificio", "Piso"] },
-        { t: "Calendario", p: ["Mes", "Día", "Fecha", "Año"] },
-        { t: "Despertador", p: ["Sonar", "Mañana", "Hora", "Dormir"] },
-        { t: "Extintor", p: ["Fuego", "Incendio", "Apagar", "Rojo"] },
-        { t: "Cremallera", p: ["Chaqueta", "Subir", "Pantalón", "Botón"] },
-        { t: "Móvil", p: ["Llamar", "Pantalla", "WhatsApp", "Batería"] },
-        { t: "Aspiradora", p: ["Limpiar", "Polvo", "Suelo", "Ruido"] },
-        { t: "Tijeras", p: ["Cortar", "Papel", "Pelo", "Hojas"] },
-        { t: "Paraguas", p: ["Lluvia", "Agua", "Mojarse", "Abrir"] },
-        { t: "Imán", p: ["Pegar", "Metal", "Nevera", "Atraer"] },
-        { t: "Auriculares", p: ["Música", "Orejas", "Escuchar", "Sonido"] },
-        { t: "Bicicleta", p: ["Ruedas", "Pedalear", "Casco", "Manillar"] },
-        { t: "Hucha", p: ["Dinero", "Moneda", "Ahorrar", "Cerdo"] },
-        { t: "Cafetera", p: ["Café", "Mañana", "Taza", "Caliente"] },
-        { t: "Almohada", p: ["Dormir", "Cama", "Cabeza", "Blanda"] },
-        { t: "Llave", p: ["Puerta", "Abrir", "Cerrar", "Cerradura"] },
-        { t: "Espejo", p: ["Mirarse", "Reflejo", "Baño", "Cristal"] },
-        { t: "Cinturón", p: ["Pantalón", "Cintura", "Sujetar", "Cuero"] },
-        { t: "Mando a distancia", p: ["Tele", "Botones", "Canal", "Pilas"] },
-        { t: "Sartén", p: ["Cocinar", "Freír", "Huevo", "Fuego"] },
-        { t: "Peine", p: ["Pelo", "Dientes", "Peinar", "Cabeza"] },
-        { t: "Vela", p: ["Cera", "Fuego", "Cumpleaños", "Mecha"] },
-        { t: "Cargador", p: ["Batería", "Enchufe", "Cable", "Móvil"] },
-        { t: "Silbato", p: ["Árbitro", "Pitar", "Boca", "Sonido"] },
-        { t: "Gafas de sol", p: ["Sol", "Ojos", "Ver", "Playa"] },
-        { t: "Maleta", p: ["Viaje", "Ropa", "Ruedas", "Aeropuerto"] },
-        { t: "Plancha", p: ["Ropa", "Arrugas", "Calor", "Vapor"] },
-        { t: "Mochila", p: ["Espalda", "Libros", "Colegio", "Bolso"] },
-        { t: "Guantes", p: ["Manos", "Frío", "Dedos", "Invierno"] },
-        { t: "Toalla", p: ["Secarse", "Ducha", "Playa", "Agua"] },
-        { t: "Botella", p: ["Agua", "Beber", "Tapón", "Plástico"] },
-        { t: "Linterna", p: ["Luz", "Oscuro", "Pilas", "Noche"] },
-        { t: "Playa", p: ["Arena", "Mar", "Verano", "Sol"] },
-        { t: "Ajedrez", p: ["Tablero", "Rey", "Peón", "Blancas"] },
-        { t: "Ducha", p: ["Agua", "Jabón", "Baño", "Lavarse"] },
-        { t: "Nevera", p: ["Frío", "Comida", "Cocina", "Puerta"] },
-        { t: "Tostadora", p: ["Pan", "Desayuno", "Quemar", "Caliente"] },
-        { t: "Sofá", p: ["Sentarse", "Salón", "Tele", "Cómodo"] },
-        { t: "Lápiz", p: ["Escribir", "Goma", "Punta", "Madera"] },
-        { t: "Cine", p: ["Película", "Palomitas", "Pantalla", "Entrada"] },
-        { t: "Avión", p: ["Volar", "Alas", "Piloto", "Cielo"] },
-        { t: "Camarero", p: ["Restaurante", "Comida", "Mesa", "Pedir"] },
-        { t: "Cactus", p: ["Pinchos", "Desierto", "Planta", "Agua"] }
-      ],
-      MIMICA: [
-        { t: "Pasear al perro bajo la lluvia" }, { t: "Atrapar un mosquito a oscuras" },
-        { t: "Abrir un bote muy apretado" }, { t: "Pisar un Lego descalzo" },
-        { t: "Dar la vuelta a una tortilla" }, { t: "Selfie en una montaña rusa" },
-        { t: "Cambiar un pañal" }, { t: "Tocar la batería" },
-        { t: "Pescar un pez enorme" }, { t: "Buscar las llaves con prisa" },
-        { t: "Esquiar y caerse" }, { t: "Inflar un globo hasta que explota" },
-        { t: "Hacer de estatua" }, { t: "Ver una peli de terror con palomitas" },
-        { t: "Conducir con atasco" }, { t: "Levantar pesas muy pesadas" },
-        { t: "Comer un limón ácido" }, { t: "Hacer malabares" },
-        { t: "Planchar y quemarse" }, { t: "Enhebrar una aguja" },
-        { t: "Nadar a mariposa" }, { t: "Ordeñar una vaca" },
-        { t: "Cortar cebolla llorando" }, { t: "Subir escaleras con bolsas" },
-        { t: "Dormirse en el autobús" }, { t: "Caminar sobre hielo" },
-        { t: "Tirar un tiro libre" }, { t: "Pintar una pared con rodillo" },
-        { t: "Hacer surf" }, { t: "Bailar para TikTok" },
-        { t: "Tocar el violín" }, { t: "Hacer yoga" },
-        { t: "Sacar un conejo de la chistera" }, { t: "Barrer con viento" },
-        { t: "Agitar una coctelera" }, { t: "Caminar de puntillas" },
-        { t: "Tocar el piano rápido" }, { t: "Remar en una barca" },
-        { t: "Ponerse lentillas" }, { t: "Llevar una bandeja de copas" },
-        { t: "Director de orquesta" }, { t: "Vestirse corriendo" },
-        { t: "Jugar al ping-pong" }, { t: "Estornudar fuerte en el cine" },
-        { t: "Cavar con una pala" }, { t: "Bailar sevillanas" },
-        { t: "Hacer fotos como paparazzi" }, { t: "Montar un mueble de IKEA" },
-        { t: "Soplar las velas" }, { t: "Caminar como pingüino" }
-      ],
-      TARAREAR: [
-        { t: "Quédate — Quevedo y Bizarrap (BZRP #52)" },
-        { t: "Despechá — Rosalía" },
-        { t: "Shakira BZRP Music Sessions #53" },
-        { t: "TQG — Karol G y Shakira" },
-        { t: "Flowers — Miley Cyrus" },
-        { t: "As It Was — Harry Styles" },
-        { t: "Nochentera — Vicco" },
-        { t: "Columbia — Quevedo" },
-        { t: "Tití Me Preguntó — Bad Bunny" },
-        { t: "Tacones Rojos — Sebastián Yatra" },
-        { t: "Monotonía — Shakira y Ozuna" },
-        { t: "Las Babys — Aitana" },
-        { t: "La Bachata — Manuel Turizo" },
-        { t: "Todo de Ti — Rauw Alejandro" },
-        { t: "Dakiti — Bad Bunny" },
-        { t: "Pepas — Farruko" },
-        { t: "Despacito — Luis Fonsi" },
-        { t: "Blinding Lights — The Weeknd" },
-        { t: "Shape of You — Ed Sheeran" },
-        { t: "Levitating — Dua Lipa" },
-        { t: "Dance The Night — Dua Lipa" },
-        { t: "Miénteme — Tini y María Becerra" },
-        { t: "Waka Waka — Shakira" },
-        { t: "Vivir mi vida — Marc Anthony" },
-        { t: "Bailando — Enrique Iglesias" },
-        { t: "Danza Kuduro — Don Omar" },
-        { t: "La Macarena — Los del Río" },
-        { t: "Si Antes Te Hubiera Conocido — Karol G" },
-        { t: "Potra Salvaje — Isabel Aaiún" },
-        { t: "Espresso — Sabrina Carpenter" },
-        { t: "Mónaco — Bad Bunny" },
-        { t: "Ojitos Lindos — Bad Bunny" },
-        { t: "Lala — Myke Towers" },
-        { t: "La Falda — Myke Towers" },
-        { t: "El Merengue — Marshmello y Manuel Turizo" },
-        { t: "Vagabundo — Sebastián Yatra" },
-        { t: "Mi Gran Noche — Raphael" },
-        { t: "Caminando por la vida — Melendi" },
-        { t: "Zapatillas — El Canto del Loco" },
-        { t: "Rosas — La Oreja de Van Gogh" },
-        { t: "Uptown Funk — Bruno Mars" },
-        { t: "Happy — Pharrell Williams" },
-        { t: "Calm Down — Rema y Selena Gomez" },
-        { t: "Cruel Summer — Taylor Swift" },
-        { t: "Super Mario Bros (tema principal)" },
-        { t: "La Pantera Rosa" },
-        { t: "Piratas del Caribe" },
-        { t: "Cumpleaños Feliz" },
-        { t: "Baby Shark" },
-        { t: "We Will Rock You — Queen" }
-      ],
-      DIBUJAR: [
-        { t: "Torre Eiffel" }, { t: "Pulpo con gafas" }, { t: "Castillo de arena" },
-        { t: "Astronauta en la Luna" }, { t: "Canguro boxeador" }, { t: "Montaña rusa" },
-        { t: "Helicóptero" }, { t: "Faro" }, { t: "Sirenita" },
-        { t: "Volcán en erupción" }, { t: "Unicornio" }, { t: "Tortuga ninja" },
-        { t: "Coche de policía" }, { t: "Barco pirata" }, { t: "Globo aerostático" },
-        { t: "Muñeco de nieve" }, { t: "Semáforo" }, { t: "Piano" },
-        { t: "Molino de viento" }, { t: "Iglú" }, { t: "Cangrejo" },
-        { t: "Dragón" }, { t: "Hamburguesa" }, { t: "Pizza" },
-        { t: "Camello" }, { t: "Dinosaurio" }, { t: "Cohete espacial" },
-        { t: "Araña" }, { t: "Palmera" }, { t: "Mariposa" },
-        { t: "Gato" }, { t: "Paraguas" }, { t: "Corona de rey" },
-        { t: "Guitarra eléctrica" }, { t: "Balón de fútbol" }, { t: "Caracol" },
-        { t: "Reloj de arena" }, { t: "Brújula" }, { t: "Bicicleta" },
-        { t: "Silla de playa" }, { t: "Hoguera" }, { t: "Estrella fugaz" },
-        { t: "Rana" }, { t: "Escudo" }, { t: "Búho" },
-        { t: "Calabaza" }, { t: "Árbol de Navidad" }, { t: "Mando de consola" },
-        { t: "Patinete eléctrico" }, { t: "Auriculares" }
-      ]
-    };
+      const TEAM_COLORS = [
+        "#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7",
+        "#f97316", "#ec4899", "#14b8a6", "#6366f1", "#84cc16"
+      ];
 
-    // ---- ESTADO ----
-    const DEFAULT_PLAYERS = [
-      { id: "p1", name: "Papá", avatar: "👨" },
-      { id: "p2", name: "Mamá", avatar: "👩" },
-      { id: "p3", name: "Carlos", avatar: "😎" },
-      { id: "p4", name: "Lucía", avatar: "👧" },
-      { id: "p5", name: "Abuelo", avatar: "👴" }
-    ];
+      const CATEGORIES = {
+        preguntas: {
+          label: "❓ Preguntas",
+          plainLabel: "PREGUNTA",
+          color: "#0284c7",
+          stroke: "#0284c7",
+          privacyMsg: "Quien tenga que responder, que no mire la tele. Escanea el QR para leer la pregunta y su respuesta."
+        },
+        definicion: {
+          label: "⊘ Definición",
+          plainLabel: "DEFINICION",
+          color: "#7e22ce",
+          stroke: "#7e22ce",
+          privacyMsg: "Describe la palabra SIN decir ninguna de las 4 palabras prohibidas."
+        },
+        mimica: {
+          label: "★ Mímica",
+          plainLabel: "MIMICA",
+          color: "#eab308",
+          stroke: "#ca8a04",
+          privacyMsg: "Representa la prueba solo con gestos. ¡Prohibido hablar o hacer sonidos!"
+        },
+        tararear: {
+          label: "👄 Tararear",
+          plainLabel: "TARAREAR",
+          color: "#ea580c",
+          stroke: "#ea580c",
+          privacyMsg: "Tararea la canción (la la la, na na na...). ¡No digas la letra!"
+        },
+        dibujar: {
+          label: "✏️ Dibujar",
+          plainLabel: "DIBUJAR",
+          color: "#16a34a",
+          stroke: "#16a34a",
+          privacyMsg: "Dibuja en papel o en el aire para que tu equipo lo adivine. ¡Sin letras ni números!"
+        },
+        reroll: {
+          label: "🎲 Tira Otra Vez",
+          plainLabel: "TIRA OTRA VEZ",
+          color: "#475569",
+          stroke: "#475569",
+          privacyMsg: ""
+        }
+      };
 
-    let savedPlayers = JSON.parse(localStorage.getItem("pntv_players_v2") || JSON.stringify(DEFAULT_PLAYERS));
-    let rankingTeams = JSON.parse(localStorage.getItem("pntv_rank_teams_v2") || "[]");
-    let rankingPlayers = JSON.parse(localStorage.getItem("pntv_rank_players_v2") || "[]");
-    let teams = [
-      { ...TEAM_STYLES[0], players: ["Papá", "Mamá"], pos: 0 },
-      { ...TEAM_STYLES[1], players: ["Carlos", "Lucía"], pos: 0 }
-    ];
+      /* =====================================================================
+         2. MAZO DE 250 TARJETAS (CULTURA GENERAL MEDIA, 50 POR CATEGORÍA)
+         ===================================================================== */
+      const DECKS = {
+        preguntas: [
+          { q: "¿En qué ciudad europea se encuentra la Fontana di Trevi?", a: "Roma" },
+          { q: "¿Qué científico formuló la teoría de la relatividad?", a: "Albert Einstein" },
+          { q: "¿Cuál es la capital de Canadá?", a: "Ottawa" },
+          { q: "¿Cuántos elementos químicos hay aproximadamente en la tabla periódica actual?", a: "118 elementos" },
+          { q: "¿Qué director de cine dirigió 'Jurassic Park' y 'E.T.'?", a: "Steven Spielberg" },
+          { q: "¿Qué país tiene más copas del mundo de fútbol masculino?", a: "Brasil (5)" },
+          { q: "¿Cuál es el río más caudaloso del mundo?", a: "El Amazonas" },
+          { q: "¿En qué año cayó el Muro de Berlín?", a: "1989" },
+          { q: "¿Quién pintó el famoso cuadro 'El Guernica'?", a: "Pablo Picasso" },
+          { q: "¿Qué vitamina se obtiene principalmente al tomar el sol con moderación?", a: "Vitamina D" },
+          { q: "¿Cuál es el planeta más grande del Sistema Solar?", a: "Júpiter" },
+          { q: "¿Qué ciudad española acoge el festival de San Fermín?", a: "Pamplona" },
+          { q: "¿Cómo se llama la galaxia en la que se encuentra la Tierra?", a: "Vía Láctea" },
+          { q: "¿Qué novelista creó el personaje de Sherlock Holmes?", a: "Arthur Conan Doyle" },
+          { q: "¿Cuál es el metal más abundante en la corteza terrestre?", a: "Aluminio" },
+          { q: "¿En qué país se originaron los Juegos Olímpicos de la Antigüedad?", a: "Grecia" },
+          { q: "¿Qué actriz protagonizó la película 'Pretty Woman' junto a Richard Gere?", a: "Julia Roberts" },
+          { q: "¿Cuántos huesos tiene aproximadamente el cuerpo humano adulto?", a: "206 huesos" },
+          { q: "¿Cuál es la capital de Australia?", a: "Canberra" },
+          { q: "¿Qué cantante española ganó Eurovisión en 1969 con 'Vivo cantando'?", a: "Salomé" },
+          { q: "¿Qué gas compone alrededor del 78% de la atmósfera terrestre?", a: "Nitrógeno" },
+          { q: "¿En qué año llegó el ser humano por primera vez a la Luna?", a: "1969" },
+          { q: "¿Quién escribió 'Don Quijote de la Mancha'?", a: "Miguel de Cervantes" },
+          { q: "¿Cuál es la montaña más alta de España (incluyendo islas)?", a: "El Teide (Tenerife)" },
+          { q: "¿De qué país es originaria la marca de coches Volvo?", a: "Suecia" },
+          { q: "¿Qué serie de televisión tiene una cafetería llamada Central Perk?", a: "Friends" },
+          { q: "¿Qué órgano del cuerpo humano produce la insulina?", a: "El páncreas" },
+          { q: "¿Cuál es la capital de Argentina?", a: "Buenos Aires" },
+          { q: "¿Qué pintor se cortó parte de una oreja en 1888?", a: "Vincent van Gogh" },
+          { q: "¿Cuántas estrellas tiene la bandera de la Unión Europea?", a: "12 estrellas" },
+          { q: "¿En qué continente se encuentra Egipto?", a: "África" },
+          { q: "¿Qué película ganó el Óscar a Mejor Película en 1998 con Leonardo DiCaprio?", a: "Titanic" },
+          { q: "¿Cuál es el idioma oficial de Brasil?", a: "Portugués" },
+          { q: "¿Cómo se llama el aeropuerto internacional de Madrid?", a: "Adolfo Suárez Madrid-Barajas" },
+          { q: "¿Qué planeta es conocido como el 'planeta rojo'?", a: "Marte" },
+          { q: "¿Quién fue el líder sudafricano que luchó contra el apartheid y fue presidente?", a: "Nelson Mandela" },
+          { q: "¿Qué unidad se utiliza para medir la intensidad de un terremoto?", a: "Escala de Richter / magnitud de momento" },
+          { q: "¿En qué año comenzó la Segunda Guerra Mundial?", a: "1939" },
+          { q: "¿Qué famoso festival de cine se celebra cada año en Donostia?", a: "Festival de San Sebastián" },
+          { q: "¿Cuál es el desierto cálido más grande del mundo?", a: "El Sáhara" },
+          { q: "¿Qué empresa tecnológica creó el sistema operativo Android?", a: "Google" },
+          { q: "¿Cuál es el animal más grande que ha existido en la Tierra?", a: "La ballena azul" },
+          { q: "¿Qué cordillera separa España de Francia?", a: "Los Pirineos" },
+          { q: "¿En qué país está el Machu Picchu?", a: "Perú" },
+          { q: "¿Quién compuso las 'Cuatro Estaciones'?", a: "Antonio Vivaldi" },
+          { q: "¿Cuántos jugadores tiene un equipo de baloncesto en cancha?", a: "5 jugadores" },
+          { q: "¿Cuál es la capital de Japón?", a: "Tokio" },
+          { q: "¿Qué elemento químico tiene el símbolo 'Au'?", a: "Oro" },
+          { q: "¿En qué año se lanzó el primer iPhone?", a: "2007" },
+          { q: "¿Qué película de Pixar transcurre dentro de la mente de una niña llamada Riley?", a: "Del revés (Inside Out)" }
+        ],
+        definicion: [
+          { word: "Microondas", forbidden: ["Calentar", "Cocina", "Comida", "Rápido"] },
+          { word: "Aeropuerto", forbidden: ["Avión", "Volar", "Maleta", "Terminal"] },
+          { word: "Semáforo", forbidden: ["Rojo", "Verde", "Coche", "Cruzar"] },
+          { word: "Hipoteca", forbidden: ["Banco", "Casa", "Dinero", "Mes"] },
+          { word: "Pasaporte", forbidden: ["Viajar", "País", "Foto", "Frontera"] },
+          { word: "Telescopio", forbidden: ["Estrellas", "Mirar", "Cielo", "Lente"] },
+          { word: "Podcast", forbidden: ["Audio", "Escuchar", "Episodio", "Radio"] },
+          { word: "Mascota", forbidden: ["Perro", "Gato", "Animal", "Casa"] },
+          { word: "Maratón", forbidden: ["Correr", "Kilómetros", "Carrera", "Meta"] },
+          { word: "Brújula", forbidden: ["Norte", "Aguja", "Mapa", "Perderse"] },
+          { word: "Carnaval", forbidden: ["Disfraz", "Fiesta", "Máscara", "Cádiz"] },
+          { word: "Alergia", forbidden: ["Estornudar", "Polen", "Primavera", "Picar"] },
+          { word: "Submarino", forbidden: ["Mar", "Agua", "Profundo", "Periscopio"] },
+          { word: "Batería", forbidden: ["Cargar", "Móvil", "Porcentaje", "Enchufe"] },
+          { word: "Autopista", forbidden: ["Coche", "Carril", "Peaje", "Rápido"] },
+          { word: "Museo", forbidden: ["Cuadros", "Arte", "Entrada", "Silencio"] },
+          { word: "Astronauta", forbidden: ["Espacio", "Luna", "Cohete", "Traje"] },
+          { word: "Paracaídas", forbidden: ["Saltar", "Avión", "Aire", "Caer"] },
+          { word: "Festival", forbidden: ["Música", "Conciertos", "Verano", "Entrada"] },
+          { word: "Biblioteca", forbidden: ["Libros", "Silencio", "Estudiar", "Prestar"] },
+          { word: "Detective", forbidden: ["Pistas", "Resolver", "Crimen", "Lupa"] },
+          { word: "Thermomix", forbidden: ["Cocinar", "Robot", "Receta", "Picar"] },
+          { word: "Glamping", forbidden: ["Camping", "Lujo", "Tienda", "Naturaleza"] },
+          { word: "Hashtag", forbidden: ["Almohadilla", "Redes", "Etiqueta", "Instagram"] },
+          { word: "Bodega", forbidden: ["Vino", "Barril", "Uva", "Cata"] },
+          { word: "Termómetro", forbidden: ["Fiebre", "Grados", "Temperatura", "Medir"] },
+          { word: "Estadio", forbidden: ["Fútbol", "Grada", "Partido", "Gente"] },
+          { word: "Crucero", forbidden: ["Barco", "Vacaciones", "Mar", "Camarote"] },
+          { word: "Algoritmo", forbidden: ["Internet", "Redes", "Fórmula", "Datos"] },
+          { word: "Arqueólogo", forbidden: ["Excavar", "Huesos", "Antiguo", "Historia"] },
+          { word: "GPS", forbidden: ["Mapa", "Ruta", "Coche", "Satélite"] },
+          { word: "Microclima", forbidden: ["Tiempo", "Zona", "Frío", "Calor"] },
+          { word: "Karaoke", forbidden: ["Cantar", "Micrófono", "Letra", "Pantalla"] },
+          { word: "Escáner", forbidden: ["Documento", "Copiar", "Papel", "Impresora"] },
+          { word: "Orquesta", forbidden: ["Música", "Director", "Instrumentos", "Concierto"] },
+          { word: "Volcán", forbidden: ["Lava", "Erupción", "Fuego", "Cráter"] },
+          { word: "Ajedrez", forbidden: ["Tablero", "Rey", "Reina", "Jaque"] },
+          { word: "Invernadero", forbidden: ["Plantas", "Cristal", "Calor", "Cultivo"] },
+          { word: "Tatuaje", forbidden: ["Tinta", "Piel", "Aguja", "Dibujo"] },
+          { word: "Subasta", forbidden: ["Pujar", "Precio", "Vender", "Martillo"] },
+          { word: "Acuario", forbidden: ["Peces", "Agua", "Cristal", "Mar"] },
+          { word: "Spa", forbidden: ["Relajar", "Masaje", "Agua", "Jacuzzi"] },
+          { word: "Monólogo", forbidden: ["Risa", "Escenario", "Hablar", "Solo"] },
+          { word: "Péndulo", forbidden: ["Reloj", "Oscilar", "Colgar", "Tiempo"] },
+          { word: "Estrella fugaz", forbidden: ["Cielo", "Deseo", "Noche", "Meteorito"] },
+          { word: "Ecuación", forbidden: ["Matemáticas", "Igual", "Incógnita", "Resolver"] },
+          { word: "Turista", forbidden: ["Viaje", "Foto", "Extranjero", "Mapa"] },
+          { word: "Frontera", forbidden: ["País", "Separar", "Pasaporte", "Aduana"] },
+          { word: "Síndrome", forbidden: ["Síntoma", "Médico", "Enfermedad", "Conjunto"] },
+          { word: "Espejismo", forbidden: ["Desierto", "Agua", "Ilusión", "Calor"] }
+        ],
+        mimica: [
+          "Cambiar una rueda pinchada en el arcén",
+          "Hacer un selfie en grupo con palo selfie y que nadie quepa",
+          "Abrir un bote de mermelada muy apretado",
+          "Intentar encestar un papel en la papelera desde lejos",
+          "Pisar una pieza de Lego descalzo de madrugada",
+          "Conducir en un atasco pitando el claxon",
+          "Cargar con seis bolsas del súper sin que se rompan",
+          "Cortar cebolla intentando no llorar",
+          "Quedarse dormido en el sofá viendo una serie",
+          "Hacerse pasar por un robot que se queda sin batería",
+          "Tirar un penalti decisivo en la final del Mundial",
+          "Pescar un pez enorme que tira mucho de la caña",
+          "Intentar enhebrar una aguja sin gafas",
+          "Colgar la ropa en el tendedero cuando hace vendaval",
+          "Estar atrapado dentro de un ascensor",
+          "Hacer una tortilla de patatas y darle la vuelta en el aire",
+          "Caminar sobre hielo muy resbaladizo",
+          "Sacar a pasear a dos perros que tiran en direcciones opuestas",
+          "Bajar una cuesta esquiando y perder un bastón",
+          "Buscar cobertura con el móvil levantando el brazo por toda la casa",
+          "Inflar una colchoneta de playa a pulmón",
+          "Hacerse un tatuaje en el brazo intentando disimular el dolor",
+          "Dirigir una orquesta sinfónica muy apasionado",
+          "Hacer malabares con tres naranjas y que se caiga una",
+          "Hacer surf en una ola gigante",
+          "Leer un libro muy largo y pasar páginas con sueño",
+          "Montar un mueble con llave Allen y que sobre un tornillo",
+          "Atarse los cordones con guantes de invierno",
+          "Intentar matar un mosquito que zumba en la oscuridad",
+          "Tomar el sol y quemarse la espalda",
+          "Afeitarse la barba mirando un espejo empañado",
+          "Dar una clase de spinning a toda velocidad",
+          "Abrir un paraguas que se da la vuelta por el viento",
+          "Hacer de estatua callejera cuando te hacen cosquillas",
+          "Beber un café hirviendo y quemarse la lengua",
+          "Tender una sábana bajera ajustable uno solo",
+          "Tocar un solo de guitarra eléctrica de rodillas",
+          "Caminar con viento huracanado en contra",
+          "Bloquear un remate de voleibol en la red",
+          "Hacer una mudanza cargando un piano por la escalera",
+          "Sacar dinero de un cajero y que se trague la tarjeta",
+          "Ir en metro lleno sin sujetarse a la barra",
+          "Jugar al bowling y hacer pleno",
+          "Entrar de puntillas en casa a las cuatro de la mañana",
+          "Pintar el techo con un rodillo largo",
+          "Hacer yoga en equilibrio sobre una pierna",
+          "Escapar de una bandada de abejas",
+          "Hacer de camarero llevando una bandeja llena",
+          "Comer una mazorca de maíz muy rápido",
+          "Lanzar un boomerang y agacharse cuando vuelve"
+        ],
+        tararear: [
+          "Quédate — Quevedo y Bizarrap (BZRP #52)",
+          "Despechá — Rosalía",
+          "Shakira BZRP Music Sessions #53",
+          "TQG — Karol G y Shakira",
+          "Flowers — Miley Cyrus",
+          "As It Was — Harry Styles",
+          "Nochentera — Vicco",
+          "Columbia — Quevedo",
+          "Tití Me Preguntó — Bad Bunny",
+          "Tacones Rojos — Sebastián Yatra",
+          "Monotonía — Shakira y Ozuna",
+          "Las Babys — Aitana",
+          "La Bachata — Manuel Turizo",
+          "Todo de Ti — Rauw Alejandro",
+          "Dakiti — Bad Bunny",
+          "Pepas — Farruko",
+          "Despacito — Luis Fonsi",
+          "Blinding Lights — The Weeknd",
+          "Shape of You — Ed Sheeran",
+          "Levitating — Dua Lipa",
+          "Dance The Night — Dua Lipa",
+          "Miénteme — Tini y María Becerra",
+          "Waka Waka — Shakira",
+          "Vivir mi vida — Marc Anthony",
+          "Bailando — Enrique Iglesias",
+          "Danza Kuduro — Don Omar",
+          "La Macarena — Los del Río",
+          "Si Antes Te Hubiera Conocido — Karol G",
+          "Potra Salvaje — Isabel Aaiún",
+          "Espresso — Sabrina Carpenter",
+          "Mónaco — Bad Bunny",
+          "Ojitos Lindos — Bad Bunny",
+          "Lala — Myke Towers",
+          "La Falda — Myke Towers",
+          "El Merengue — Marshmello y Manuel Turizo",
+          "Vagabundo — Sebastián Yatra",
+          "Mi Gran Noche — Raphael",
+          "Caminando por la vida — Melendi",
+          "Zapatillas — El Canto del Loco",
+          "Rosas — La Oreja de Van Gogh",
+          "Uptown Funk — Bruno Mars",
+          "Happy — Pharrell Williams",
+          "Calm Down — Rema y Selena Gomez",
+          "Cruel Summer — Taylor Swift",
+          "Super Mario Bros (tema principal)",
+          "La Pantera Rosa",
+          "Piratas del Caribe",
+          "Cumpleaños Feliz",
+          "Baby Shark",
+          "We Will Rock You — Queen"
+        ],
+        dibujar: [
+          "Un astronauta plantando una bandera en la Luna",
+          "Un barco pirata con cañones y bandera calavera",
+          "Un faro iluminando el mar de noche",
+          "Una noria gigante en una feria",
+          "Un globo aerostático sobre las montañas",
+          "Un volcán en erupción junto a una palmera",
+          "Un puente colgante sobre un río",
+          "Una estación de tren con vías y reloj",
+          "Un helicóptero rescatando a alguien",
+          "Un dinosaurio T-Rex con corbata",
+          "Un pingüino patinando sobre hielo",
+          "Un pulpo tocando la batería",
+          "Una jirafa usando un ascensor",
+          "Un gato durmiendo encima de un portátil",
+          "Una tortuga con un castillo en su caparazón",
+          "Un muñeco de nieve derritiéndose al sol",
+          "Una cámara de fotos antigua con flash",
+          "Un reloj de arena con poco tiempo",
+          "Un microscopio en un laboratorio",
+          "Un telescopio apuntando a Saturno",
+          "Un semáforo rodeado de coches en atasco",
+          "Un campamento con tienda y hoguera",
+          "Una tabla de surf en una ola gigante",
+          "Un castillo con foso y puente levadizo",
+          "Un semillero de girasoles bajo el arcoíris",
+          "Un robot sirviendo un café",
+          "Una pizza recién salida de un horno de leña",
+          "Un helado de tres bolas derritiéndose",
+          "Una bicicleta tándem para dos personas",
+          "Un tren bala saliendo de un túnel",
+          "Un paracaidista aterrizando en una isla",
+          "Una guitarra eléctrica con amplificador",
+          "Un trofeo de oro sobre un podio",
+          "Un mapa del tesoro con una X grande",
+          "Un candado gigante con su llave",
+          "Una brújula señalando el norte",
+          "Una maleta abierta llena de ropa",
+          "Un dron sobrevolando una ciudad",
+          "Una hamburguesa gigante con patatas",
+          "Un perro con gafas de sol en un descapotable",
+          "Un canguro saltando con su cría",
+          "Un búho en una rama con luna llena",
+          "Un cohete espacial despegando",
+          "Un tractor arando un campo",
+          "Un submarino sacando el periscopio",
+          "Una batidora haciendo un smoothie",
+          "Un ojo llorando de la risa",
+          "Un fantasma intentando asustar a un gato",
+          "Un árbol de Navidad con regalos debajo",
+          "Una tarta de boda de tres pisos"
+        ]
+      };
 
-    let boardSize = 40;
-    let timerMax = 45;
-    let timerSeconds = 45;
-    let timerInterval = null;
-    let boardTiles = [];
-    let decks = {};
-    let currentTeamIdx = 0;
-    let isRolling = false;
-    let activeCard = null;
-    let activeCatKey = null;
-    let isFinalChallenge = false;
+      /* =====================================================================
+         3. EFECTOS DE SONIDO (WEB AUDIO API)
+         ===================================================================== */
+      let audioCtx = null;
+      let soundEnabled = true;
 
-    const $ = id => document.getElementById(id);
-
-    function saveStorage() {
-      localStorage.setItem("pntv_players_v2", JSON.stringify(savedPlayers));
-      localStorage.setItem("pntv_rank_teams_v2", JSON.stringify(rankingTeams));
-      localStorage.setItem("pntv_rank_players_v2", JSON.stringify(rankingPlayers));
-    }
-
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
       }
-      return a;
-    }
 
-    function drawCard(catKey) {
-      if (!decks[catKey] || decks[catKey].length === 0) decks[catKey] = shuffle(DECK_SOURCE[catKey]);
-      return decks[catKey].pop();
-    }
-
-    function rollFairDie() {
-      if (window.crypto && window.crypto.getRandomValues) {
-        const buf = new Uint32Array(1);
-        const max = Math.floor(0xffffffff / 6) * 6;
-        let r;
-        do { window.crypto.getRandomValues(buf); r = buf[0]; } while (r >= max);
-        return (r % 6) + 1;
+      function playTone(freq, dur, type, vol, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const t0 = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur || 0.12));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + (dur || 0.12) + 0.02);
+        } catch (e) {}
       }
-      return Math.floor(Math.random() * 6) + 1;
-    }
 
-    // ---- RENDER SETUP ----
-    function renderSetupTeams() {
-      $("badge-teams").textContent = `${teams.length}/10`;
-      const grid = $("teams-grid");
-      grid.innerHTML = "";
-      teams.forEach((team, idx) => {
-        const card = document.createElement("div");
-        card.className = "team-card";
-        card.style.borderColor = team.color + "88";
-        card.innerHTML = `
-          <div class="team-card-top">
-            <div class="team-icon-box" style="background:${team.color}">${team.icon}</div>
-            <input class="team-name-input" value="${team.name}" />
-            <button class="team-del-btn" title="Eliminar equipo">×</button>
-          </div>
-          <div class="chip-wrap"></div>
-        `;
-        card.querySelector(".team-name-input").addEventListener("input", e => { team.name = e.target.value; });
-        card.querySelector(".team-del-btn").addEventListener("click", () => {
-          if (teams.length <= 2) return;
-          teams.splice(idx, 1);
-          renderSetupTeams();
-        });
-        const wrap = card.querySelector(".chip-wrap");
-        savedPlayers.forEach(p => {
-          const chip = document.createElement("span");
-          const isIn = team.players.includes(p.name);
-          chip.className = "p-chip" + (isIn ? " selected" : "");
-          chip.textContent = `${p.avatar} ${p.name}`;
-          chip.addEventListener("click", () => {
-            if (isIn) team.players = team.players.filter(n => n !== p.name);
-            else {
-              teams.forEach(t => t.players = t.players.filter(n => n !== p.name));
-              team.players.push(p.name);
+      const sfx = {
+        dice: () => {
+          for (let i = 0; i < 6; i++) playTone(260 + Math.random() * 240, 0.05, "triangle", 0.08, i * 0.07);
+        },
+        step: () => playTone(520, 0.065, "sine", 0.09, 0),
+        reroll: () => {
+          playTone(523, 0.1, "triangle", 0.12, 0);
+          playTone(659, 0.1, "triangle", 0.12, 0.1);
+          playTone(784, 0.18, "triangle", 0.13, 0.2);
+        },
+        tick: () => playTone(880, 0.06, "square", 0.05, 0),
+        success: () => {
+          playTone(523, 0.12, "triangle", 0.13, 0);
+          playTone(659, 0.12, "triangle", 0.13, 0.11);
+          playTone(784, 0.12, "triangle", 0.13, 0.22);
+          playTone(1046, 0.28, "triangle", 0.14, 0.33);
+        },
+        fail: () => {
+          playTone(280, 0.18, "sawtooth", 0.09, 0);
+          playTone(210, 0.28, "sawtooth", 0.09, 0.16);
+        },
+        win: () => {
+          [523, 659, 784, 1046, 784, 1046].forEach((n, i) => playTone(n, 0.22, "triangle", 0.14, i * 0.12));
+        }
+      };
+
+      /* =====================================================================
+         4. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+         ===================================================================== */
+      let savedPlayers = [];
+      let rankingData = { teams: {}, players: {} };
+      let teams = [];
+      let boardLength = 40;
+      let defaultTurnTime = 45;
+      let boardSequence = [];
+      let tilePoints = [];
+      let currentTurnIdx = 0;
+      let isRolling = false;
+      let isMoving = false;
+      let diceRotation = { x: 0, y: 0 };
+
+      const shuffledDecks = {
+        preguntas: [],
+        definicion: [],
+        mimica: [],
+        tararear: [],
+        dibujar: []
+      };
+
+      let activeRound = {
+        category: null,
+        card: null,
+        isFinal: false,
+        timeLeft: 45,
+        timerTotal: 45,
+        timerRunning: false,
+        timerStarted: false,
+        timerInterval: null,
+        isHidden: true,
+        answerVisible: false
+      };
+
+      function genId(prefix) {
+        return prefix + "_" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* Dado 100% aleatorio con rechazo de módulo */
+      function rollFairDie() {
+        try {
+          if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+            const buf = new Uint32Array(1);
+            const limit = Math.floor(0x100000000 / 6) * 6;
+            let r;
+            do {
+              window.crypto.getRandomValues(buf);
+              r = buf[0];
+            } while (r >= limit);
+            return (r % 6) + 1;
+          }
+        } catch (e) {}
+        return Math.floor(Math.random() * 6) + 1;
+      }
+
+      /* Barajado Fisher-Yates independiente */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function drawCard(catKey) {
+        if (!shuffledDecks[catKey] || shuffledDecks[catKey].length === 0) {
+          shuffledDecks[catKey] = shuffleArray(DECKS[catKey]);
+        }
+        return shuffledDecks[catKey].pop();
+      }
+
+      function loadSavedPlayers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_PLAYERS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              savedPlayers = parsed;
+              return;
             }
-            renderSetupTeams();
-          });
-          wrap.appendChild(chip);
-        });
-        grid.appendChild(card);
-      });
-    }
+          }
+        } catch (e) {}
+        savedPlayers = [
+          { id: "p_papa", name: "Papá", avatar: "👨" },
+          { id: "p_mama", name: "Mamá", avatar: "👩" },
+          { id: "p_carlos", name: "Carlos", avatar: "🧑" },
+          { id: "p_lucia", name: "Lucía", avatar: "👧" },
+          { id: "p_abuelo", name: "Abuelo", avatar: "👴" }
+        ];
+        persistSavedPlayers();
+      }
 
-    function renderPlayersTab() {
-      $("badge-players").textContent = savedPlayers.length;
-      const grid = $("players-grid");
-      grid.innerHTML = "";
-      savedPlayers.forEach((p, idx) => {
-        const el = document.createElement("div");
-        el.className = "player-item";
-        el.innerHTML = `
-          <div class="player-item-left">
-            <span>${p.avatar}</span>
-            <span class="player-item-name">${p.name}</span>
-          </div>
-          <div style="display:flex;gap:5px;">
-            <button class="icon-btn btn-edit" title="Editar">✏️</button>
-            <button class="icon-btn btn-del" title="Borrar">🗑</button>
-          </div>
-        `;
-        el.querySelector(".btn-edit").addEventListener("click", () => {
-          const next = prompt("Nuevo nombre:", p.name);
-          if (next && next.trim()) {
-            const oldName = p.name;
-            p.name = next.trim();
-            teams.forEach(t => t.players = t.players.map(n => n === oldName ? p.name : n));
-            saveStorage();
-            renderPlayersTab();
-            renderSetupTeams();
+      function persistSavedPlayers() {
+        try { localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(savedPlayers)); } catch (e) {}
+      }
+
+      function loadRanking() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_RANKING);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.teams && parsed.players) {
+              rankingData = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        rankingData = { teams: {}, players: {} };
+      }
+
+      function persistRanking() {
+        try { localStorage.setItem(STORAGE_KEY_RANKING, JSON.stringify(rankingData)); } catch (e) {}
+      }
+
+      function recordVictory(team) {
+        const tName = (team.name || "Equipo").trim();
+        rankingData.teams[tName] = (rankingData.teams[tName] || 0) + 1;
+        team.memberIds.forEach(pid => {
+          const p = savedPlayers.find(x => x.id === pid);
+          if (p) {
+            const key = p.name;
+            rankingData.players[key] = rankingData.players[key] || { wins: 0, avatar: p.avatar };
+            rankingData.players[key].wins += 1;
+            rankingData.players[key].avatar = p.avatar;
           }
         });
-        el.querySelector(".btn-del").addEventListener("click", () => {
-          savedPlayers.splice(idx, 1);
-          teams.forEach(t => t.players = t.players.filter(n => n !== p.name));
-          saveStorage();
-          renderPlayersTab();
-          renderSetupTeams();
-        });
-        grid.appendChild(el);
-      });
-    }
-
-    function renderRankingTab() {
-      const tList = $("ranking-teams-list");
-      const pList = $("ranking-players-list");
-      tList.innerHTML = rankingTeams.length
-        ? [...rankingTeams].sort((a,b) => b.wins - a.wins).map(r => `<div class="ranking-row"><span>${r.name}</span><span>${r.wins} 🏆</span></div>`).join("")
-        : `<div style="color:var(--muted);font-size:0.84rem;margin-top:8px;">Aún no hay equipos ganadores.</div>`;
-      pList.innerHTML = rankingPlayers.length
-        ? [...rankingPlayers].sort((a,b) => b.wins - a.wins).map(r => `<div class="ranking-row"><span>${r.name}</span><span>${r.wins} 🏆</span></div>`).join("")
-        : `<div style="color:var(--muted);font-size:0.84rem;margin-top:8px;">Aún no hay jugadores ganadores.</div>`;
-    }
-
-    // ---- TABLERO EN X / TRÉBOL DE 4 PÉTALOS (COMO LA CAPTURA) ----
-    function buildBoard(count) {
-      boardTiles = [];
-      const cx = 500, cy = 350;
-      const samples = 2400;
-      const pts = [];
-      let totalLen = 0;
-
-      // Curva de 4 pétalos diagonales (forma de X / trébol exacto de la captura)
-      for (let i = 0; i <= samples; i++) {
-        const t = (i / samples) * Math.PI * 2;
-        const r = 215 + 150 * Math.abs(Math.sin(2 * t));
-        const x = cx + r * Math.cos(t) * 1.18;
-        const y = cy + r * Math.sin(t) * 0.84;
-        if (i > 0) totalLen += Math.hypot(x - pts[i - 1].x, y - pts[i - 1].y);
-        pts.push({ x, y, len: totalLen });
+        persistRanking();
+        renderRankingInto("ranking-content");
+        renderRankingInto("modal-ranking-content");
       }
 
-      const seq = ["PREGUNTAS", "DEFINICION", "MIMICA", "TARAREAR", "DIBUJAR", "ROLL"];
-      for (let i = 0; i < count; i++) {
-        const target = ((i + 0.5) / count) * totalLen;
-        const pt = pts.find(p => p.len >= target) || pts[pts.length - 1];
-        let type = seq[i % seq.length];
-        if (i === 0) type = "START";
-        if (i === count - 1) type = "META";
-        boardTiles.push({ index: i, x: pt.x, y: pt.y, type });
-      }
-      renderBoardSVG();
-    }
+      function renderRankingInto(containerId) {
+        const box = document.getElementById(containerId);
+        if (!box) return;
 
-    function renderBoardSVG() {
-      const svg = $("board-svg");
-      svg.innerHTML = "";
-      const n = boardTiles.length;
-      const tileSize = n <= 30 ? 44 : n <= 40 ? 38 : n <= 50 ? 33 : 29;
-      const half = tileSize / 2;
+        const teamEntries = Object.entries(rankingData.teams).sort((a, b) => b[1] - a[1]);
+        const playerEntries = Object.entries(rankingData.players).sort((a, b) => b[1].wins - a[1].wins);
+        const medal = idx => idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
 
-      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
-      defs.innerHTML = `
-        <filter id="tShadow" x="-30%" y="-30%" width="160%" height="160%">
-          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.38"/>
-        </filter>
-      `;
-      svg.appendChild(defs);
+        const teamsHtml = teamEntries.length === 0
+          ? `<p class="text-xs text-slate-400 py-3">Aún no hay equipos ganadores.</p>`
+          : teamEntries.map(([name, wins], i) => `
+              <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg font-display font-black w-7 text-center">${medal(i)}</span>
+                  <span class="font-display font-bold text-sm text-white truncate">${escapeHtml(name)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 font-display font-black text-xs">${wins} ${wins === 1 ? "victoria" : "victorias"}</span>
+              </div>
+            `).join("");
 
-      // Pista azul translúcida gruesa
-      const pathD = boardTiles.map((t, i) => `${i === 0 ? "M" : "L"} ${t.x.toFixed(1)} ${t.y.toFixed(1)}`).join(" ") + " Z";
-      const track = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      track.setAttribute("d", pathD);
-      track.setAttribute("fill", "none");
-      track.setAttribute("stroke", "rgba(186, 230, 253, 0.36)");
-      track.setAttribute("stroke-width", tileSize * 1.55);
-      track.setAttribute("stroke-linejoin", "round");
-      track.setAttribute("stroke-linecap", "round");
-      svg.appendChild(track);
+        const playersHtml = playerEntries.length === 0
+          ? `<p class="text-xs text-slate-400 py-3">Aún no hay jugadores ganadores.</p>`
+          : playerEntries.map(([name, info], i) => `
+              <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-lg font-display font-black w-7 text-center">${medal(i)}</span>
+                  <span class="text-lg">${info.avatar || "👤"}</span>
+                  <span class="font-display font-bold text-sm text-white truncate">${escapeHtml(name)}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-300 font-display font-black text-xs">${info.wins} ${info.wins === 1 ? "victoria" : "victorias"}</span>
+              </div>
+            `).join("");
 
-      // Casillas cuadradas blancas con borde de color
-      boardTiles.forEach(tile => {
-        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.setAttribute("filter", "url(#tShadow)");
-        let stroke = "#0284c7", icon = "?", fill = "#ffffff";
-        if (tile.type === "START") { stroke = "#facc15"; icon = "▶"; }
-        else if (tile.type === "META") { stroke = "#facc15"; icon = "🏁"; }
-        else if (CATS[tile.type]) { stroke = CATS[tile.type].color; icon = CATS[tile.type].icon; }
-
-        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-        rect.setAttribute("x", tile.x - half);
-        rect.setAttribute("y", tile.y - half);
-        rect.setAttribute("width", tileSize);
-        rect.setAttribute("height", tileSize);
-        rect.setAttribute("rx", tileSize * 0.26);
-        rect.setAttribute("fill", fill);
-        rect.setAttribute("stroke", stroke);
-        rect.setAttribute("stroke-width", "4");
-        g.appendChild(rect);
-
-        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        txt.setAttribute("x", tile.x);
-        txt.setAttribute("y", tile.y + tileSize * 0.20);
-        txt.setAttribute("text-anchor", "middle");
-        txt.setAttribute("font-size", Math.max(13, tileSize * 0.56));
-        txt.setAttribute("font-weight", "900");
-        txt.setAttribute("fill", stroke);
-        txt.textContent = icon;
-        g.appendChild(txt);
-        svg.appendChild(g);
-      });
-
-      // Hexágono central dorado PARTY NIGHT TV
-      const hex = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-      hex.setAttribute("points", "500,268 578,312 578,396 500,440 422,396 422,312");
-      hex.setAttribute("fill", "#0b152a");
-      hex.setAttribute("stroke", "#fde047");
-      hex.setAttribute("stroke-width", "7");
-      hex.setAttribute("filter", "url(#tShadow)");
-      svg.appendChild(hex);
-
-      const t1 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t1.setAttribute("x", 500); t1.setAttribute("y", 340);
-      t1.setAttribute("text-anchor", "middle"); t1.setAttribute("font-family", "Outfit, sans-serif");
-      t1.setAttribute("font-size", "22"); t1.setAttribute("font-weight", "900"); t1.setAttribute("fill", "#fde047");
-      t1.textContent = "PARTY";
-      svg.appendChild(t1);
-
-      const t2 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t2.setAttribute("x", 500); t2.setAttribute("y", 364);
-      t2.setAttribute("text-anchor", "middle"); t2.setAttribute("font-family", "Outfit, sans-serif");
-      t2.setAttribute("font-size", "17"); t2.setAttribute("font-weight", "900"); t2.setAttribute("fill", "#ffffff");
-      t2.textContent = "NIGHT TV";
-      svg.appendChild(t2);
-
-      const t3 = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      t3.setAttribute("x", 500); t3.setAttribute("y", 389);
-      t3.setAttribute("text-anchor", "middle"); t3.setAttribute("font-size", "9.5");
-      t3.setAttribute("font-weight", "800"); t3.setAttribute("fill", "#93c5fd");
-      t3.textContent = "SALIDA · META";
-      svg.appendChild(t3);
-
-      // Fichas de equipos
-      const grouped = {};
-      teams.forEach(t => { if (!grouped[t.pos]) grouped[t.pos] = []; grouped[t.pos].push(t); });
-      Object.keys(grouped).forEach(pos => {
-        const tile = boardTiles[pos];
-        if (!tile) return;
-        const arr = grouped[pos];
-        arr.forEach((team, i) => {
-          const angle = (i / arr.length) * Math.PI * 2;
-          const off = arr.length > 1 ? 10 : 0;
-          const tok = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-          tok.setAttribute("cx", tile.x + Math.cos(angle) * off);
-          tok.setAttribute("cy", tile.y + Math.sin(angle) * off);
-          tok.setAttribute("r", 10);
-          tok.setAttribute("fill", team.color);
-          tok.setAttribute("stroke", "#ffffff");
-          tok.setAttribute("stroke-width", "3");
-          tok.setAttribute("filter", "url(#tShadow)");
-          svg.appendChild(tok);
-        });
-      });
-    }
-
-    function updateHUD() {
-      const team = teams[currentTeamIdx];
-      $("turn-icon").style.background = team.color;
-      $("turn-icon").textContent = team.icon;
-      $("turn-name").textContent = team.name;
-      $("turn-players").textContent = team.players.length ? team.players.join(" · ") : "Sin jugadores";
-      $("badge-board-count").textContent = `${boardTiles.length} casillas`;
-
-      const list = $("standings-list");
-      list.innerHTML = "";
-      teams.forEach((t, i) => {
-        const row = document.createElement("div");
-        row.className = "standing-row" + (i === currentTeamIdx ? " active" : "");
-        row.innerHTML = `
-          <span style="display:flex;align-items:center;gap:8px;">
-            <span class="team-icon-box" style="width:24px;height:24px;border-radius:7px;background:${t.color};font-size:0.75rem;">${t.icon}</span>
-            ${t.name}
-          </span>
-          <span style="color:#fde047;">${t.pos}/${boardTiles.length - 1}</span>
+        box.innerHTML = `
+          <div class="bg-slate-900/50 border border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+            <div class="font-display font-extrabold text-xs uppercase tracking-wider text-yellow-300">🛡️ Equipos</div>
+            ${teamsHtml}
+          </div>
+          <div class="bg-slate-900/50 border border-white/10 rounded-2xl p-3 flex flex-col gap-2">
+            <div class="font-display font-extrabold text-xs uppercase tracking-wider text-sky-300">👤 Jugadores</div>
+            ${playersHtml}
+          </div>
         `;
-        list.appendChild(row);
-      });
-    }
-
-    // ---- TEMPORIZADOR ----
-    function updateTimerUI() {
-      ["timer-ring-qr", "timer-ring-tv"].forEach(id => {
-        const el = $(id);
-        el.textContent = timerSeconds;
-        el.classList.remove("warning", "danger");
-        if (timerSeconds <= 10) el.classList.add("danger");
-        else if (timerSeconds <= 20) el.classList.add("warning");
-      });
-    }
-    function stopTimer() {
-      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-      $("btn-timer-toggle-qr").textContent = "▶ Iniciar";
-      $("btn-timer-toggle-tv").textContent = "▶ Iniciar";
-    }
-    function toggleTimer() {
-      if (timerInterval) stopTimer();
-      else {
-        if (timerSeconds <= 0) timerSeconds = timerMax;
-        $("btn-timer-toggle-qr").textContent = "⏸ Pausar";
-        $("btn-timer-toggle-tv").textContent = "⏸ Pausar";
-        timerInterval = setInterval(() => {
-          timerSeconds--;
-          updateTimerUI();
-          if (timerSeconds <= 0) stopTimer();
-        }, 1000);
       }
-    }
-    function resetTimer() { stopTimer(); timerSeconds = timerMax; updateTimerUI(); }
 
-    // ---- QR Y MODAL ----
-    function buildQrUrl(catKey, card) {
-      const p = new URLSearchParams();
-      p.set("c", catKey);
-      p.set("t", card.t);
-      if (card.a) p.set("a", card.a);
-      if (card.p && card.p.length) p.set("p", card.p.join("|"));
-      return `${QR_BASE_URL}?${p.toString()}`;
-    }
-
-    function renderQR(catKey, card) {
-      const box = $("qrcode-container");
-      box.innerHTML = "";
-      const url = buildQrUrl(catKey, card);
-      try {
-        new QRCode(box, {
-          text: url,
-          width: 212,
-          height: 212,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.L
-        });
-        const img = box.querySelector("img");
-        if (img) img.style.display = "none";
-      } catch (e) {
-        box.innerHTML = `<div style="color:#0f172a;font-size:0.82rem;font-weight:800;">Sin conexión QR. Pulsa "Ver en la tele".</div>`;
+      function initDefaultTeams() {
+        teams = [
+          {
+            id: genId("t"),
+            name: "Equipo Rojo",
+            avatar: "🦁",
+            color: TEAM_COLORS[0],
+            memberIds: savedPlayers.slice(0, 2).map(p => p.id),
+            pos: 0
+          },
+          {
+            id: genId("t"),
+            name: "Equipo Azul",
+            avatar: "🚀",
+            color: TEAM_COLORS[1],
+            memberIds: savedPlayers.slice(2, 4).map(p => p.id),
+            pos: 0
+          }
+        ];
       }
-    }
 
-    function openCardModal(catKey, isFinal = false) {
-      isFinalChallenge = isFinal;
-      activeCatKey = catKey;
-      activeCard = drawCard(catKey);
-      const cat = CATS[catKey];
-      const team = teams[currentTeamIdx];
-
-      const pill = $("card-cat-pill");
-      pill.textContent = `${cat.icon} ${cat.name}`;
-      pill.style.background = cat.color;
-      pill.style.color = catKey === "MIMICA" ? "#0f172a" : "#ffffff";
-
-      $("card-subtitle").textContent = `Turno de ${team.name} — ${cat.label}`;
-      $("qr-view").classList.remove("hidden");
-      $("reveal-view").classList.add("hidden");
-
-      resetTimer();
-      renderQR(catKey, activeCard);
-      populateReveal(activeCard);
-      $("card-modal").classList.remove("hidden");
-    }
-
-    function populateReveal(card) {
-      $("card-main-text").textContent = card.t;
-      const extra = $("card-extra-tv");
-      extra.innerHTML = "";
-      if (card.p && card.p.length) {
-        const list = document.createElement("div");
-        list.className = "forbidden-list";
-        card.p.forEach(w => {
-          const sp = document.createElement("span");
-          sp.className = "forbidden-item";
-          sp.textContent = w;
-          list.appendChild(sp);
-        });
-        extra.appendChild(list);
+      function getTeamMemberNames(team) {
+        return team.memberIds
+          .map(id => savedPlayers.find(p => p.id === id))
+          .filter(Boolean)
+          .map(p => p.avatar + " " + p.name);
       }
-      if (card.a) {
-        const btn = document.createElement("button");
-        btn.className = "btn-mini-gold";
-        btn.style.marginTop = "12px";
-        btn.style.padding = "9px 16px";
-        btn.textContent = "👁 Ver respuesta correcta";
-        const ans = document.createElement("div");
-        ans.className = "answer-box hidden";
-        ans.textContent = card.a;
-        btn.addEventListener("click", () => {
-          const open = !ans.classList.toggle("hidden");
-          btn.textContent = open ? "🙈 Ocultar respuesta" : "👁 Ver respuesta correcta";
-        });
-        extra.appendChild(btn);
-        extra.appendChild(ans);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById("toast-box");
+        box.textContent = msg;
+        box.classList.remove("hidden");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
       }
-    }
 
-    function finishCard(passed) {
-      stopTimer();
-      $("card-modal").classList.add("hidden");
-      if (isFinalChallenge) {
-        if (passed) recordWin(teams[currentTeamIdx]);
-        else nextTurn();
-        return;
-      }
-      if (!passed) nextTurn();
-    }
-
-    function nextTurn() {
-      currentTeamIdx = (currentTeamIdx + 1) % teams.length;
-      updateHUD();
-    }
-
-    function recordWin(team) {
-      const rt = rankingTeams.find(x => x.name === team.name);
-      if (rt) rt.wins++; else rankingTeams.push({ name: team.name, wins: 1 });
-      team.players.forEach(n => {
-        const rp = rankingPlayers.find(x => x.name === n);
-        if (rp) rp.wins++; else rankingPlayers.push({ name: n, wins: 1 });
-      });
-      saveStorage();
-      $("win-team-name").textContent = `¡Gana ${team.name}!`;
-      $("win-modal").classList.remove("hidden");
-    }
-
-    function openFinalModal() {
-      const grid = $("final-cat-grid");
-      grid.innerHTML = "";
-      CAT_KEYS.forEach(k => {
-        const btn = document.createElement("button");
-        btn.style.background = CATS[k].color;
-        btn.style.color = k === "MIMICA" ? "#0f172a" : "#fff";
-        btn.style.padding = "14px";
-        btn.style.borderRadius = "12px";
-        btn.textContent = `${CATS[k].icon} ${CATS[k].name}`;
-        btn.addEventListener("click", () => {
-          $("final-modal").classList.add("hidden");
-          openCardModal(k, true);
-        });
-        grid.appendChild(btn);
-      });
-      $("final-modal").classList.remove("hidden");
-    }
-
-    function onRollDice() {
-      if (isRolling) return;
-      isRolling = true;
-      $("btn-roll").disabled = true;
-      const box = $("dice-box");
-      box.classList.add("rolling");
-      const val = rollFairDie();
-
-      setTimeout(() => {
-        try {
-          box.classList.remove("rolling");
-          box.textContent = val;
-          $("dice-result").textContent = val;
-          const team = teams[currentTeamIdx];
-          team.pos = Math.min(boardTiles.length - 1, team.pos + val);
-          renderBoardSVG();
-          updateHUD();
-
-          const tile = boardTiles[team.pos];
-          if (tile.type === "META") openFinalModal();
-          else if (tile.type !== "ROLL" && tile.type !== "START") openCardModal(tile.type, false);
-        } finally {
-          isRolling = false;
-          $("btn-roll").disabled = false;
+      /* =====================================================================
+         5. PARTÍCULAS, SONIDO Y PANTALLA COMPLETA
+         ===================================================================== */
+      function initParticles() {
+        const wrap = document.getElementById("bg-particles");
+        wrap.innerHTML = "";
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement("span");
+          const size = 4 + Math.random() * 8;
+          s.style.width = size + "px";
+          s.style.height = size + "px";
+          s.style.left = Math.random() * 100 + "%";
+          s.style.animationDuration = 12 + Math.random() * 14 + "s";
+          s.style.animationDelay = -Math.random() * 16 + "s";
+          wrap.appendChild(s);
         }
-      }, 560);
-    }
+      }
 
-    // ---- INIT ----
-    document.addEventListener("DOMContentLoaded", () => {
-      renderSetupTeams();
-      renderPlayersTab();
-      renderRankingTab();
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById("setup-sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+        document.getElementById("sound-btn").textContent = soundEnabled ? "🔊" : "🔇";
+        showToast(soundEnabled ? "🔊 Sonido activado" : "🔇 Sonido silenciado");
+      }
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
-          btn.classList.add("active");
-          $(btn.dataset.tab).classList.remove("hidden");
-        });
-      });
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        } catch (e) {}
+      }
 
-      $("btn-add-team").addEventListener("click", () => {
-        if (teams.length >= 10) return;
-        const st = TEAM_STYLES[teams.length];
-        teams.push({ ...st, players: [], pos: 0 });
-        renderSetupTeams();
-      });
+      /* =====================================================================
+         6. PESTAÑAS, JUGADORES Y EQUIPOS
+         ===================================================================== */
+      function populateAvatarSelect() {
+        document.getElementById("player-avatar-select").innerHTML =
+          AVATAR_OPTIONS.map(a => `<option value="${a}">${a}</option>`).join("");
+      }
 
-      $("btn-random-assign").addEventListener("click", () => {
-        teams.forEach(t => t.players = []);
-        shuffle(savedPlayers).forEach((p, i) => teams[i % teams.length].players.push(p.name));
-        renderSetupTeams();
-      });
+      function switchTab(tab) {
+        document.getElementById("tab-teams-btn").classList.toggle("active", tab === "teams");
+        document.getElementById("tab-players-btn").classList.toggle("active", tab === "players");
+        document.getElementById("tab-ranking-btn").classList.toggle("active", tab === "ranking");
+        document.getElementById("panel-teams").classList.toggle("hidden", tab !== "teams");
+        document.getElementById("panel-players").classList.toggle("hidden", tab !== "players");
+        document.getElementById("panel-ranking").classList.toggle("hidden", tab !== "ranking");
+        if (tab === "ranking") renderRankingInto("ranking-content");
+      }
 
-      $("btn-save-player").addEventListener("click", () => {
-        const name = $("new-player-name").value.trim();
-        if (!name) return;
-        savedPlayers.push({ id: "p" + Date.now(), name, avatar: $("new-player-avatar").value });
-        $("new-player-name").value = "";
-        saveStorage();
-        renderPlayersTab();
-        renderSetupTeams();
-      });
+      function renderSavedPlayers() {
+        const list = document.getElementById("saved-players-list");
+        document.getElementById("saved-players-badge").textContent = savedPlayers.length;
 
-      $("btn-reset-ranking").addEventListener("click", () => {
-        rankingTeams = [];
-        rankingPlayers = [];
-        saveStorage();
-        renderRankingTab();
-      });
+        if (savedPlayers.length === 0) {
+          list.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-semibold text-sm">No hay jugadores guardados todavía. Añade uno arriba.</div>`;
+          return;
+        }
 
-      document.querySelectorAll("#tiles-pills .pill-opt").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#tiles-pills .pill-opt").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          boardSize = parseInt(btn.dataset.val, 10);
-        });
-      });
-
-      function setTimerConfig(val) {
-        timerMax = val;
-        $("timer-display-cfg").textContent = `${val} seg`;
-        $("timer-slider").value = val;
-        document.querySelectorAll("#timer-pills .pill-opt").forEach(b => {
-          b.classList.toggle("active", parseInt(b.dataset.val, 10) === val);
+        list.innerHTML = "";
+        savedPlayers.forEach(p => {
+          const card = document.createElement("div");
+          card.className = "bg-white/5 border border-white/12 rounded-2xl p-3 flex items-center justify-between gap-2";
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-xl bg-slate-800 border border-white/15 flex items-center justify-center text-2xl shrink-0">${p.avatar}</span>
+              <span class="font-display font-bold text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="edit-player-btn btn-ghost w-8 h-8 rounded-lg text-xs" title="Editar">✏️</button>
+              <button type="button" class="del-player-btn btn-ghost w-8 h-8 rounded-lg text-xs text-rose-300" title="Borrar">🗑️</button>
+            </div>
+          `;
+          card.querySelector(".edit-player-btn").addEventListener("click", () => {
+            document.getElementById("player-edit-id").value = p.id;
+            document.getElementById("player-name-input").value = p.name;
+            document.getElementById("player-avatar-select").value = p.avatar;
+            document.getElementById("player-save-btn").textContent = "💾 Actualizar";
+            document.getElementById("player-cancel-edit-btn").classList.remove("hidden");
+            document.getElementById("player-name-input").focus();
+          });
+          card.querySelector(".del-player-btn").addEventListener("click", () => {
+            savedPlayers = savedPlayers.filter(x => x.id !== p.id);
+            teams.forEach(t => { t.memberIds = t.memberIds.filter(id => id !== p.id); });
+            persistSavedPlayers();
+            resetPlayerForm();
+            renderSavedPlayers();
+            renderTeams();
+            showToast(`🗑️ ${p.name} eliminado`);
+          });
+          list.appendChild(card);
         });
       }
-      document.querySelectorAll("#timer-pills .pill-opt").forEach(btn => {
-        btn.addEventListener("click", () => setTimerConfig(parseInt(btn.dataset.val, 10)));
-      });
-      $("timer-slider").addEventListener("input", e => setTimerConfig(parseInt(e.target.value, 10)));
 
-      $("btn-start-game").addEventListener("click", () => {
-        decks = {};
-        currentTeamIdx = 0;
-        teams.forEach(t => t.pos = 0);
-        $("setup-screen").classList.add("hidden");
-        $("game-screen").classList.remove("hidden");
-        buildBoard(boardSize);
-        updateHUD();
-      });
+      function resetPlayerForm() {
+        document.getElementById("player-edit-id").value = "";
+        document.getElementById("player-name-input").value = "";
+        document.getElementById("player-save-btn").textContent = "+ Guardar";
+        document.getElementById("player-cancel-edit-btn").classList.add("hidden");
+      }
 
-      $("btn-back-menu").addEventListener("click", () => {
+      function renderTeams() {
+        const list = document.getElementById("teams-list");
+        document.getElementById("teams-count-badge").textContent = `${teams.length}/10`;
+        document.getElementById("add-team-btn").disabled = teams.length >= 10;
+
+        list.innerHTML = "";
+        teams.forEach((team, idx) => {
+          const card = document.createElement("div");
+          card.className = "bg-white/5 border border-white/12 rounded-2xl p-3 flex flex-col gap-2.5";
+          card.style.borderLeft = `5px solid ${team.color}`;
+
+          const topRow = document.createElement("div");
+          topRow.className = "flex items-center gap-2";
+
+          const avatarBtn = document.createElement("button");
+          avatarBtn.type = "button";
+          avatarBtn.className = "w-10 h-10 rounded-xl flex items-center justify-center text-xl border-2 border-white/50 shrink-0 cursor-pointer";
+          avatarBtn.style.background = team.color;
+          avatarBtn.title = "Cambiar avatar del equipo";
+          avatarBtn.textContent = team.avatar;
+          avatarBtn.addEventListener("click", () => {
+            const curIdx = AVATAR_OPTIONS.indexOf(team.avatar);
+            team.avatar = AVATAR_OPTIONS[(curIdx + 1) % AVATAR_OPTIONS.length];
+            renderTeams();
+          });
+
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.maxLength = 20;
+          nameInput.value = team.name;
+          nameInput.className = "flex-1 min-w-0 bg-slate-900/80 border border-white/15 rounded-xl px-2.5 py-1.5 font-display font-bold text-sm text-white outline-none focus:border-sky-400";
+          nameInput.addEventListener("input", () => { team.name = nameInput.value; });
+
+          const colorInput = document.createElement("input");
+          colorInput.type = "color";
+          colorInput.value = team.color;
+          colorInput.className = "w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer shrink-0";
+          colorInput.addEventListener("input", () => {
+            team.color = colorInput.value;
+            card.style.borderLeftColor = team.color;
+            avatarBtn.style.background = team.color;
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-ghost w-7 h-7 rounded-lg text-xs text-rose-300 shrink-0";
+          delBtn.textContent = "✕";
+          delBtn.disabled = teams.length <= 2;
+          delBtn.style.opacity = teams.length <= 2 ? "0.35" : "1";
+          delBtn.addEventListener("click", () => {
+            if (teams.length <= 2) return;
+            teams.splice(idx, 1);
+            renderTeams();
+          });
+
+          topRow.appendChild(avatarBtn);
+          topRow.appendChild(nameInput);
+          topRow.appendChild(colorInput);
+          topRow.appendChild(delBtn);
+
+          const chipsWrap = document.createElement("div");
+          chipsWrap.className = "flex flex-wrap gap-1.5";
+          if (savedPlayers.length === 0) {
+            chipsWrap.innerHTML = `<span class="text-[11px] text-slate-400">Añade jugadores en la pestaña "Jugadores".</span>`;
+          } else {
+            savedPlayers.forEach(p => {
+              const isInThisTeam = team.memberIds.includes(p.id);
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = isInThisTeam
+                ? "px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 bg-sky-500/30 text-white border border-sky-300/70 cursor-pointer"
+                : "px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 bg-white/5 text-slate-300 border border-white/10 hover:bg-white/15 cursor-pointer";
+              chip.textContent = `${p.avatar} ${p.name}`;
+              chip.addEventListener("click", () => {
+                if (isInThisTeam) {
+                  team.memberIds = team.memberIds.filter(id => id !== p.id);
+                } else {
+                  teams.forEach(other => { other.memberIds = other.memberIds.filter(id => id !== p.id); });
+                  team.memberIds.push(p.id);
+                }
+                renderTeams();
+              });
+              chipsWrap.appendChild(chip);
+            });
+          }
+
+          card.appendChild(topRow);
+          card.appendChild(chipsWrap);
+          list.appendChild(card);
+        });
+      }
+
+      /* =====================================================================
+         7. TIEMPO PERSONALIZABLE
+         ===================================================================== */
+      function syncTimeUI(sec) {
+        const clamped = Math.max(15, Math.min(180, parseInt(sec, 10) || 45));
+        defaultTurnTime = clamped;
+        document.getElementById("custom-time-input").value = clamped;
+        document.getElementById("time-slider").value = clamped;
+        document.getElementById("live-time-label").textContent = clamped + "s";
+        document.getElementById("modal-time-display").textContent = clamped + "s";
+        document.getElementById("modal-time-slider").value = clamped;
+        document.querySelectorAll("#time-pills .pill-btn, #modal-time-pills .pill-btn").forEach(b => {
+          b.classList.toggle("active", parseInt(b.dataset.time, 10) === clamped);
+        });
+      }
+
+      /* =====================================================================
+         8. TABLERO EN TRÉBOL DE 4 PÉTALOS (SIN SOLAPAMIENTOS)
+         ===================================================================== */
+      function getCategorySVG(catKey, size) {
+        const iconSpan = size * 0.72;
+        switch (catKey) {
+          case "preguntas":
+            return `<text x="0" y="${(size * 0.25).toFixed(1)}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="${(size * 0.76).toFixed(1)}" fill="#0284c7" stroke="#ffffff" stroke-width="0.6">?</text>`;
+          case "definicion":
+            return `
+              <g transform="scale(${(iconSpan / 28).toFixed(3)})">
+                <circle cx="0" cy="0" r="11.5" fill="none" stroke="#7c3aed" stroke-width="4.8"/>
+                <line x1="-8" y1="8" x2="8" y2="-8" stroke="#7c3aed" stroke-width="4.8" stroke-linecap="round"/>
+              </g>`;
+          case "mimica":
+            return `
+              <g transform="scale(${(iconSpan / 30).toFixed(3)})">
+                <polygon points="0,-14 4.2,-4.4 14.5,-4.4 6.2,2 9.4,12.5 0,6 -9.4,12.5 -6.2,2 -14.5,-4.4 -4.2,-4.4"
+                         fill="#facc15" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+              </g>`;
+          case "tararear":
+            return `
+              <g transform="scale(${(iconSpan / 30).toFixed(3)})">
+                <path d="M-14,1 C-9,-8 -3.5,-9.5 0,-4.5 C3.5,-9.5 9,-8 14,1 C9,10.5 -9,10.5 -14,1 Z" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+                <path d="M-10.5,1 Q0,4.5 10.5,1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+              </g>`;
+          case "dibujar":
+            return `
+              <g transform="rotate(-40) scale(${(iconSpan / 30).toFixed(3)})">
+                <rect x="-12" y="-5.5" width="19" height="11" rx="2.2" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+                <polygon points="7,-5.5 15.5,0 7,5.5" fill="#fde68a" stroke="#14532d" stroke-width="1.8"/>
+                <polygon points="12.2,-2.1 15.5,0 12.2,2.1" fill="#0f172a"/>
+              </g>`;
+          case "reroll":
+            return `
+              <g transform="scale(${(iconSpan / 28).toFixed(3)})">
+                <rect x="-11.5" y="-11.5" width="23" height="23" rx="5" fill="#ffffff" stroke="#1e293b" stroke-width="2.8"/>
+                <circle cx="-5.5" cy="-5.5" r="2.4" fill="#0f172a"/>
+                <circle cx="5.5" cy="-5.5" r="2.4" fill="#0f172a"/>
+                <circle cx="0" cy="0" r="2.4" fill="#dc2626"/>
+                <circle cx="-5.5" cy="5.5" r="2.4" fill="#0f172a"/>
+                <circle cx="5.5" cy="5.5" r="2.4" fill="#0f172a"/>
+              </g>`;
+          default:
+            return "";
+        }
+      }
+
+      function buildCloverBoard() {
+        const cycle = ["preguntas", "definicion", "dibujar", "tararear", "mimica"];
+        boardSequence = [];
+        for (let i = 0; i < boardLength; i++) {
+          if ((i + 1) % 6 === 0 && i < boardLength - 1) boardSequence.push("reroll");
+          else boardSequence.push(cycle[i % cycle.length]);
+        }
+
+        const pathD = [
+          "M 406 496",
+          "C 310 718, 72 706, 86 520",
+          "C 98 416, 266 406, 304 380",
+          "C 266 354, 98 344, 86 240",
+          "C 72 54, 310 42, 406 232",
+          "C 452 276, 548 276, 594 232",
+          "C 690 42, 928 54, 914 240",
+          "C 902 344, 734 354, 696 380",
+          "C 734 406, 902 416, 914 520",
+          "C 928 706, 690 718, 594 496"
+        ].join(" ");
+
+        const svg = document.getElementById("clover-svg");
+        const tempPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tempPath.setAttribute("d", pathD);
+        const totalLen = tempPath.getTotalLength();
+
+        tilePoints = [];
+        for (let i = 0; i < boardLength; i++) {
+          const dist = (i / (boardLength - 1)) * totalLen;
+          const pt = tempPath.getPointAtLength(dist);
+          tilePoints.push({ x: pt.x, y: pt.y });
+        }
+
+        let minDist = Infinity;
+        for (let i = 0; i < tilePoints.length; i++) {
+          for (let j = i + 1; j < tilePoints.length; j++) {
+            const d = Math.hypot(tilePoints[i].x - tilePoints[j].x, tilePoints[i].y - tilePoints[j].y);
+            if (d < minDist) minDist = d;
+          }
+        }
+
+        document.getElementById("board-size-badge").textContent = `${boardLength} casillas`;
+        const tileSize = Math.max(24, Math.min(58, Math.floor(minDist * 0.78)));
+        const half = tileSize / 2;
+        const strokeW = Math.max(3, Math.min(4.8, tileSize * 0.095));
+
+        svg.innerHTML = `
+          <defs>
+            <radialGradient id="goldHalo" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#facc15" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hexGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+
+          <path d="${pathD}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="${tileSize + 20}" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${pathD}" fill="none" stroke="rgba(2,132,199,0.58)" stroke-width="${tileSize + 6}" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <circle cx="500" cy="380" r="142" fill="url(#goldHalo)"/>
+
+          <path d="M 434 440 Q 416 468 406 488" fill="none" stroke="#ec4899" stroke-width="11" stroke-linecap="round"/>
+          <polygon points="398,500 400,474 422,488" fill="#ec4899"/>
+          <path d="M 566 440 Q 584 468 594 488" fill="none" stroke="#ec4899" stroke-width="11" stroke-linecap="round"/>
+          <polygon points="560,430 584,442 564,458" fill="#ec4899"/>
+
+          <g transform="translate(500,380)">
+            <polygon points="0,-96 86,-48 86,48 0,96 -86,48 -86,-48" fill="url(#hexGold)" stroke="#ffffff" stroke-width="7"/>
+            <polygon points="0,-82 72,-40 72,40 0,82 -72,40 -72,-40" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+            <text x="0" y="-14" text-anchor="middle" fill="#fde047" font-family="Outfit,sans-serif" font-weight="900" font-size="28" letter-spacing="1">PARTY</text>
+            <text x="0" y="16" text-anchor="middle" fill="#38bdf8" font-family="Outfit,sans-serif" font-weight="900" font-size="19">NIGHT TV</text>
+            <text x="0" y="42" text-anchor="middle" fill="#ec4899" font-family="Outfit,sans-serif" font-weight="900" font-size="10.5" letter-spacing="1.2">SALIDA • META</text>
+          </g>
+
+          <g id="tiles-layer"></g>
+          <g id="ripple-layer"></g>
+          <g id="tokens-layer"></g>
+        `;
+
+        const tilesLayer = document.getElementById("tiles-layer");
+        boardSequence.forEach((catKey, i) => {
+          const cat = CATEGORIES[catKey];
+          const pt = tilePoints[i];
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("class", "clover-tile");
+          g.setAttribute("id", `tile-${i}`);
+          g.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+          const isLast = i === boardLength - 1;
+          g.innerHTML = `
+            <rect x="${(-half + 1.5).toFixed(1)}" y="${(-half + 3.5).toFixed(1)}" width="${tileSize}" height="${tileSize}" rx="${(tileSize * 0.24).toFixed(1)}" fill="rgba(15,23,42,0.32)"/>
+            <rect x="${(-half).toFixed(1)}" y="${(-half).toFixed(1)}" width="${tileSize}" height="${tileSize}" rx="${(tileSize * 0.24).toFixed(1)}"
+                  fill="${isLast ? "#fef9c3" : "#fffdf7"}" stroke="${isLast ? "#eab308" : cat.stroke}" stroke-width="${(isLast ? strokeW + 1.2 : strokeW).toFixed(1)}"/>
+            ${isLast
+              ? `<text x="0" y="${(tileSize * 0.22).toFixed(1)}" text-anchor="middle" font-size="${(tileSize * 0.62).toFixed(1)}">🏁</text>`
+              : getCategorySVG(catKey, tileSize)}
+            <text x="${(-half + 4).toFixed(1)}" y="${(-half + Math.max(9, tileSize * 0.21)).toFixed(1)}" font-family="Outfit,sans-serif" font-weight="900"
+                  font-size="${Math.max(8, tileSize * 0.19).toFixed(1)}" fill="#475569">${i + 1}</text>
+          `;
+          tilesLayer.appendChild(g);
+        });
+
+        renderTokens();
+      }
+
+      function renderTokens() {
+        const layer = document.getElementById("tokens-layer");
+        if (!layer) return;
+        layer.innerHTML = "";
+
+        const grouped = {};
+        teams.forEach((t, idx) => {
+          const key = t.pos <= 0 ? "start" : String(t.pos - 1);
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push({ t, idx });
+        });
+
+        Object.entries(grouped).forEach(([key, arr]) => {
+          const base = key === "start" ? { x: 500, y: 380 } : tilePoints[Math.min(tilePoints.length - 1, Number(key))];
+          arr.forEach(({ t }, subIdx) => {
+            const angle = (subIdx / Math.max(1, arr.length)) * Math.PI * 2;
+            const radius = arr.length === 1 ? 0 : key === "start" ? 42 : 12;
+            const tx = base.x + Math.cos(angle) * radius;
+            const ty = base.y + Math.sin(angle) * radius;
+
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            g.setAttribute("class", "token-group");
+            g.setAttribute("transform", `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+            g.innerHTML = `
+              <circle cx="0" cy="3" r="15" fill="rgba(0,0,0,0.42)"/>
+              <circle cx="0" cy="0" r="15" fill="${t.color}" stroke="#ffffff" stroke-width="3"/>
+              <text x="0" y="5.5" text-anchor="middle" font-size="14">${t.avatar}</text>
+            `;
+            layer.appendChild(g);
+          });
+        });
+      }
+
+      function spawnRipple(x, y, color) {
+        const layer = document.getElementById("ripple-layer");
+        if (!layer) return;
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", x);
+        c.setAttribute("cy", y);
+        c.setAttribute("r", 22);
+        c.setAttribute("fill", "none");
+        c.setAttribute("stroke", color);
+        c.setAttribute("stroke-width", "6");
+        c.setAttribute("class", "ripple-ring");
+        layer.appendChild(c);
+        setTimeout(() => c.remove(), 750);
+      }
+
+      function updateSidebar() {
+        const cur = teams[currentTurnIdx];
+        document.getElementById("turn-avatar").textContent = cur.avatar;
+        document.getElementById("turn-avatar").style.background = cur.color;
+        document.getElementById("turn-name").textContent = cur.name || `Equipo ${currentTurnIdx + 1}`;
+        document.getElementById("turn-members").textContent = getTeamMemberNames(cur).join(" · ");
+        document.getElementById("turn-pos-text").textContent =
+          cur.pos === 0 ? "Salida (0)" : cur.pos >= boardLength ? `🏁 ¡En la Meta! (${boardLength}/${boardLength})` : `Casilla ${cur.pos} / ${boardLength}`;
+
+        const list = document.getElementById("scoreboard-list");
+        const sorted = [...teams].map((t, i) => ({ t, i })).sort((a, b) => b.t.pos - a.t.pos);
+        list.innerHTML = sorted.map(({ t, i }) => {
+          const isTurn = i === currentTurnIdx;
+          const pct = Math.round((t.pos / boardLength) * 100);
+          return `
+            <div class="rounded-xl p-2 flex items-center gap-2 border ${isTurn ? "bg-sky-500/20 border-sky-400/60" : "bg-white/5 border-white/10"}">
+              <span class="w-8 h-8 rounded-lg flex items-center justify-center text-lg border border-white/40 shrink-0" style="background:${t.color}">${t.avatar}</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-display font-bold text-xs text-white truncate">${escapeHtml(t.name)}</span>
+                  <span class="font-display font-black text-xs text-yellow-300">${t.pos}/${boardLength}</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${t.color}"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function setRollEnabled(enabled) {
+        document.getElementById("roll-btn").disabled = !enabled;
+      }
+
+      /* =====================================================================
+         9. DADO 3D 100% ALEATORIO Y MOVIMIENTO
+         ===================================================================== */
+      const FACE_ROTATIONS = {
+        1: { x: 0, y: 0 },
+        2: { x: 0, y: -90 },
+        3: { x: -90, y: 0 },
+        4: { x: 90, y: 0 },
+        5: { x: 0, y: 90 },
+        6: { x: 0, y: 180 }
+      };
+
+      function handleRollClick() {
+        if (isRolling || isMoving) return;
+        ensureAudio();
+
+        const curTeam = teams[currentTurnIdx];
+        if (curTeam.pos >= boardLength) {
+          openFinalCategorySelector();
+          return;
+        }
+
+        isRolling = true;
+        setRollEnabled(false);
+
+        try {
+          const value = rollFairDie();
+          const cube = document.getElementById("dice-cube");
+          const target = FACE_ROTATIONS[value];
+
+          const spinX = Math.floor(diceRotation.x / 360) * 360 + 720 + target.x;
+          const spinY = Math.floor(diceRotation.y / 360) * 360 + 720 + target.y;
+          diceRotation = { x: spinX, y: spinY };
+
+          cube.style.transform = `rotateX(${spinX}deg) rotateY(${spinY}deg)`;
+          cube.classList.remove("dice-rolling");
+          void cube.offsetWidth;
+          cube.classList.add("dice-rolling");
+          sfx.dice();
+
+          setTimeout(() => {
+            try {
+              document.getElementById("dice-result-num").textContent = value;
+              moveTeamSteps(currentTurnIdx, value);
+            } finally {
+              isRolling = false;
+            }
+          }, 720);
+        } catch (err) {
+          isRolling = false;
+          isMoving = false;
+          setRollEnabled(true);
+        }
+      }
+
+      function moveTeamSteps(teamIdx, steps) {
+        isMoving = true;
+        const team = teams[teamIdx];
+        let moved = 0;
+
+        const stepTimer = setInterval(() => {
+          if (moved < steps && team.pos < boardLength) {
+            team.pos++;
+            moved++;
+            sfx.step();
+            renderTokens();
+            updateSidebar();
+          } else {
+            clearInterval(stepTimer);
+            isMoving = false;
+
+            const tileIdx = team.pos - 1;
+            const pt = tilePoints[tileIdx];
+            if (pt) spawnRipple(pt.x, pt.y, "#fde047");
+
+            document.querySelectorAll(".clover-tile").forEach(el => el.classList.remove("landed-glow"));
+            const landedEl = document.getElementById(`tile-${tileIdx}`);
+            if (landedEl) landedEl.classList.add("landed-glow");
+
+            if (team.pos >= boardLength) {
+              openFinalCategorySelector();
+              return;
+            }
+
+            const catKey = boardSequence[tileIdx];
+            if (catKey === "reroll") {
+              sfx.reroll();
+              showToast(`🎲 ¡${team.name} tira otra vez!`);
+              setRollEnabled(true);
+            } else {
+              startNewRound(catKey, false);
+            }
+          }
+        }, 235);
+      }
+
+      /* =====================================================================
+         10. GENERADOR DE QR ÚNICO APUNTANDO A tarjeta.html
+         ===================================================================== */
+      function buildQrPayload(catKey, card) {
+        const params = new URLSearchParams();
+        params.set("c", catKey.toUpperCase());
+        if (catKey === "preguntas") {
+          params.set("t", card.q);
+          params.set("a", card.a);
+        } else if (catKey === "definicion") {
+          params.set("t", card.word);
+          params.set("p", card.forbidden.join("|"));
+        } else {
+          params.set("t", card);
+        }
+        return `${QR_BASE_URL}?${params.toString()}`;
+      }
+
+      function renderCardQR() {
+        const container = document.getElementById("qr-container");
+        const fallback = document.getElementById("qr-fallback");
+        if (!container || !fallback) return;
+
+        container.innerHTML = "";
+        container.classList.remove("hidden");
+        fallback.classList.add("hidden");
+
+        try {
+          if (typeof QRCode === "undefined") {
+            throw new Error("QRCode no cargado");
+          }
+          const payload = buildQrPayload(activeRound.category, activeRound.card);
+          new QRCode(container, {
+            text: payload,
+            width: 220,
+            height: 220,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.L
+          });
+          container.querySelectorAll("img").forEach(img => { img.style.display = "none"; });
+        } catch (err) {
+          container.classList.add("hidden");
+          fallback.classList.remove("hidden");
+        }
+      }
+
+      /* =====================================================================
+         11. PRUEBA FINAL Y RONDA PERSISTENTE
+         ===================================================================== */
+      function openFinalCategorySelector() {
+        const team = teams[currentTurnIdx];
+        document.getElementById("final-team-title").textContent = `¡${team.avatar} ${team.name} está en la Meta!`;
+        document.getElementById("final-cat-modal").classList.remove("hidden");
+      }
+
+      function startNewRound(catKey, isFinal) {
         stopTimer();
-        $("game-screen").classList.add("hidden");
-        $("setup-screen").classList.remove("hidden");
-        renderRankingTab();
-      });
+        activeRound = {
+          category: catKey,
+          card: drawCard(catKey),
+          isFinal: Boolean(isFinal),
+          timeLeft: defaultTurnTime,
+          timerTotal: defaultTurnTime,
+          timerRunning: false,
+          timerStarted: false,
+          timerInterval: null,
+          isHidden: true,
+          answerVisible: false
+        };
+        renderCardContent();
+        renderCardQR();
+        showPrivacyView();
+      }
 
-      $("btn-roll").addEventListener("click", onRollDice);
-      $("btn-timer-toggle-qr").addEventListener("click", toggleTimer);
-      $("btn-timer-toggle-tv").addEventListener("click", toggleTimer);
-      $("btn-timer-reset-qr").addEventListener("click", resetTimer);
-      $("btn-timer-reset-tv").addEventListener("click", resetTimer);
+      function renderCardContent() {
+        const catKey = activeRound.category;
+        const cat = CATEGORIES[catKey];
+        const card = activeRound.card;
+        const team = teams[currentTurnIdx];
 
-      $("btn-reveal-card").addEventListener("click", () => {
-        $("qr-view").classList.add("hidden");
-        $("reveal-view").classList.remove("hidden");
-      });
-      $("btn-hide-card").addEventListener("click", () => {
-        $("reveal-view").classList.add("hidden");
-        $("qr-view").classList.remove("hidden");
-      });
-      $("btn-swap-card").addEventListener("click", () => {
-        if (!activeCatKey) return;
-        activeCard = drawCard(activeCatKey);
-        renderQR(activeCatKey, activeCard);
-        populateReveal(activeCard);
-      });
+        const privPill = document.getElementById("priv-cat-pill");
+        privPill.textContent = cat.label;
+        privPill.style.background = cat.color;
+        document.getElementById("priv-final-badge").classList.toggle("hidden", !activeRound.isFinal);
+        document.getElementById("priv-team-label").textContent = `Turno de ${team.avatar} ${team.name}`;
+        document.getElementById("priv-msg").textContent = cat.privacyMsg;
 
-      $("btn-card-pass").addEventListener("click", () => finishCard(true));
-      $("btn-card-fail").addEventListener("click", () => finishCard(false));
+        const cardPill = document.getElementById("card-cat-pill");
+        cardPill.textContent = cat.label;
+        cardPill.style.background = cat.color;
+        document.getElementById("card-final-badge").classList.toggle("hidden", !activeRound.isFinal);
+        document.getElementById("card-shell").style.borderColor = activeRound.isFinal ? "#facc15" : cat.color;
 
-      $("btn-win-again").addEventListener("click", () => {
-        $("win-modal").classList.add("hidden");
-        teams.forEach(t => t.pos = 0);
-        currentTeamIdx = 0;
-        decks = {};
-        renderBoardSVG();
-        updateHUD();
+        const textEl = document.getElementById("card-text");
+        const forbEl = document.getElementById("forbidden-list");
+        const tipEl = document.getElementById("card-tip");
+        const ansEl = document.getElementById("answer-box");
+        const showAnsBtn = document.getElementById("show-answer-btn");
+
+        forbEl.classList.add("hidden");
+        tipEl.classList.add("hidden");
+        ansEl.classList.add("hidden");
+        showAnsBtn.classList.add("hidden");
+
+        if (catKey === "preguntas") {
+          textEl.textContent = card.q;
+          ansEl.textContent = `✅ Respuesta correcta: ${card.a}`;
+          showAnsBtn.classList.remove("hidden");
+          if (activeRound.answerVisible) {
+            ansEl.classList.remove("hidden");
+            showAnsBtn.textContent = "🙈 Ocultar respuesta";
+          } else {
+            showAnsBtn.textContent = "👁️ Ver respuesta correcta";
+          }
+        } else if (catKey === "definicion") {
+          textEl.textContent = card.word;
+          forbEl.innerHTML = card.forbidden.map(w =>
+            `<span class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 font-bold text-sm">⊘ ${escapeHtml(w)}</span>`
+          ).join("");
+          forbEl.classList.remove("hidden");
+        } else {
+          textEl.textContent = card;
+          tipEl.textContent = catKey === "mimica"
+            ? "¡Solo gestos, prohibido hablar!"
+            : catKey === "tararear"
+            ? "¡Tararea sin decir la letra!"
+            : "¡Dibuja sin escribir letras ni números!";
+          tipEl.classList.remove("hidden");
+        }
+
+        updateTimerUI();
+      }
+
+      function showPrivacyView() {
+        activeRound.isHidden = true;
+        document.getElementById("card-modal").classList.add("hidden");
+        document.getElementById("privacy-modal").classList.remove("hidden");
+        updateTimerUI();
+      }
+
+      function showCardView() {
+        activeRound.isHidden = false;
+        document.getElementById("privacy-modal").classList.add("hidden");
+        renderCardContent();
+        document.getElementById("card-modal").classList.remove("hidden");
+      }
+
+      function handleRoundPass() {
+        stopTimer();
+        document.getElementById("card-modal").classList.add("hidden");
+        document.getElementById("privacy-modal").classList.add("hidden");
+        if (activeRound.isFinal) {
+          triggerVictory(teams[currentTurnIdx]);
+          return;
+        }
+        sfx.success();
+        showToast(`✅ ¡Bien! ${teams[currentTurnIdx].name} sigue tirando`);
+        setRollEnabled(true);
+      }
+
+      function handleRoundFail() {
+        stopTimer();
+        sfx.fail();
+        document.getElementById("card-modal").classList.add("hidden");
+        document.getElementById("privacy-modal").classList.add("hidden");
+        const prevTeam = teams[currentTurnIdx];
+        currentTurnIdx = (currentTurnIdx + 1) % teams.length;
+        updateSidebar();
+        if (activeRound.isFinal) {
+          showToast(`❌ ${prevTeam.name} falla la Prueba Final y espera en Meta`);
+        } else {
+          showToast(`Turno para ${teams[currentTurnIdx].name}`);
+        }
+        setRollEnabled(true);
+      }
+
+      function updateTimerUI() {
+        const circ = 263.89;
+        const pct = Math.max(0, activeRound.timeLeft / Math.max(1, activeRound.timerTotal));
+        const strokeColor = activeRound.timeLeft <= 10 ? "#ef4444" : activeRound.timeLeft <= activeRound.timerTotal * 0.45 ? "#facc15" : "#22c55e";
+        const isUrgent = activeRound.timerRunning && activeRound.timeLeft <= 10 && activeRound.timeLeft > 0;
+
+        document.getElementById("timer-fg").style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+        document.getElementById("timer-fg").style.stroke = strokeColor;
+        document.getElementById("timer-num").textContent = activeRound.timeLeft;
+        document.getElementById("timer-wrap").classList.toggle("urgent", isUrgent);
+
+        document.getElementById("priv-timer-fg").style.strokeDashoffset = (circ * (1 - pct)).toFixed(2);
+        document.getElementById("priv-timer-fg").style.stroke = strokeColor;
+        document.getElementById("priv-timer-num").textContent = activeRound.timeLeft;
+        document.getElementById("priv-timer-wrap").classList.toggle("urgent", isUrgent);
+
+        const label = activeRound.timerRunning
+          ? "⏸️ Pausar"
+          : activeRound.timeLeft <= 0
+          ? "⏰ Tiempo"
+          : activeRound.timerStarted
+          ? "▶️ Reanudar"
+          : "▶️ Iniciar";
+
+        document.getElementById("timer-toggle-btn").textContent = label;
+        document.getElementById("priv-timer-toggle-btn").textContent = label;
+      }
+
+      function stopTimer() {
+        if (activeRound.timerInterval) {
+          clearInterval(activeRound.timerInterval);
+          activeRound.timerInterval = null;
+        }
+        activeRound.timerRunning = false;
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        ensureAudio();
+        if (activeRound.timerRunning) {
+          stopTimer();
+        } else {
+          if (activeRound.timeLeft <= 0) activeRound.timeLeft = activeRound.timerTotal;
+          activeRound.timerRunning = true;
+          activeRound.timerStarted = true;
+          updateTimerUI();
+          activeRound.timerInterval = setInterval(() => {
+            activeRound.timeLeft--;
+            if (activeRound.timeLeft <= 10 && activeRound.timeLeft > 0) sfx.tick();
+            if (activeRound.timeLeft <= 0) {
+              activeRound.timeLeft = 0;
+              stopTimer();
+              sfx.fail();
+            } else {
+              updateTimerUI();
+            }
+          }, 1000);
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        activeRound.timeLeft = activeRound.timerTotal;
+        activeRound.timerStarted = false;
+        updateTimerUI();
+      }
+
+      /* =====================================================================
+         12. VICTORIA Y CONFETI
+         ===================================================================== */
+      let confettiAnim = null;
+      function startConfetti() {
+        const canvas = document.getElementById("confetti-canvas");
+        canvas.classList.remove("hidden");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const ctx = canvas.getContext("2d");
+        const palette = ["#fde047", "#38bdf8", "#f97316", "#22c55e", "#a855f7", "#ec4899"];
+        const pieces = Array.from({ length: 140 }, () => ({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.6,
+          w: 7 + Math.random() * 7,
+          h: 10 + Math.random() * 8,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          vy: 2.5 + Math.random() * 4,
+          vx: (Math.random() - 0.5) * 2.2,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2
+        }));
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach(p => {
+            p.y += p.vy;
+            p.x += p.vx;
+            p.rot += p.vr;
+            if (p.y > canvas.height + 20) {
+              p.y = -20;
+              p.x = Math.random() * canvas.width;
+            }
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.c;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiAnim = requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      function stopConfetti() {
+        if (confettiAnim) cancelAnimationFrame(confettiAnim);
+        confettiAnim = null;
+        document.getElementById("confetti-canvas").classList.add("hidden");
+      }
+
+      function triggerVictory(team) {
+        stopTimer();
+        sfx.win();
+        recordVictory(team);
+        document.getElementById("win-avatar").textContent = team.avatar;
+        document.getElementById("win-avatar").style.background = team.color;
+        document.getElementById("win-name").textContent = team.name;
+        document.getElementById("win-members").textContent = getTeamMemberNames(team).join(" · ");
+        document.getElementById("win-modal").classList.remove("hidden");
+        startConfetti();
+      }
+
+      function startGame() {
+        if (teams.length < 2) {
+          showToast("Necesitas al menos 2 equipos para jugar");
+          return;
+        }
+        stopConfetti();
+        stopTimer();
+        teams.forEach(t => { t.pos = 0; });
+        currentTurnIdx = 0;
+        isRolling = false;
+        isMoving = false;
+        document.getElementById("dice-result-num").textContent = "-";
+        setRollEnabled(true);
+        document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("win-modal").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+        buildCloverBoard();
+        updateSidebar();
+      }
+
+      /* =====================================================================
+         13. INICIALIZACIÓN SEGURA EN DOMContentLoaded
+         ===================================================================== */
+      window.addEventListener("DOMContentLoaded", () => {
+        initParticles();
+        populateAvatarSelect();
+        loadSavedPlayers();
+        loadRanking();
+        initDefaultTeams();
+        renderSavedPlayers();
+        renderTeams();
+        renderRankingInto("ranking-content");
+        syncTimeUI(45);
+
+        // Sonido y pantalla completa
+        document.getElementById("setup-sound-btn").addEventListener("click", toggleSound);
+        document.getElementById("sound-btn").addEventListener("click", toggleSound);
+        document.getElementById("setup-fs-btn").addEventListener("click", toggleFullscreen);
+        document.getElementById("fs-btn").addEventListener("click", toggleFullscreen);
+
+        // Pestañas
+        document.getElementById("tab-teams-btn").addEventListener("click", () => switchTab("teams"));
+        document.getElementById("tab-players-btn").addEventListener("click", () => switchTab("players"));
+        document.getElementById("tab-ranking-btn").addEventListener("click", () => switchTab("ranking"));
+
+        // Jugadores
+        document.getElementById("player-cancel-edit-btn").addEventListener("click", resetPlayerForm);
+        document.getElementById("player-form").addEventListener("submit", e => {
+          e.preventDefault();
+          const editId = document.getElementById("player-edit-id").value;
+          const name = document.getElementById("player-name-input").value.trim();
+          const avatar = document.getElementById("player-avatar-select").value;
+          if (!name) return;
+
+          if (editId) {
+            const target = savedPlayers.find(p => p.id === editId);
+            if (target) {
+              target.name = name;
+              target.avatar = avatar;
+              showToast(`✏️ ${name} actualizado`);
+            }
+          } else {
+            savedPlayers.push({ id: genId("p"), name, avatar });
+            showToast(`✅ ${name} guardado`);
+          }
+          persistSavedPlayers();
+          resetPlayerForm();
+          renderSavedPlayers();
+          renderTeams();
+        });
+
+        // Equipos
+        document.getElementById("add-team-btn").addEventListener("click", () => {
+          if (teams.length >= 10) return;
+          const idx = teams.length;
+          teams.push({
+            id: genId("t"),
+            name: `Equipo ${idx + 1}`,
+            avatar: AVATAR_OPTIONS[(10 + idx) % AVATAR_OPTIONS.length],
+            color: TEAM_COLORS[idx % TEAM_COLORS.length],
+            memberIds: [],
+            pos: 0
+          });
+          renderTeams();
+        });
+
+        document.getElementById("randomize-teams-btn").addEventListener("click", () => {
+          if (savedPlayers.length === 0) {
+            showToast("Añade jugadores primero en la pestaña Jugadores");
+            return;
+          }
+          const shuffled = shuffleArray(savedPlayers);
+          teams.forEach(t => { t.memberIds = []; });
+          shuffled.forEach((p, i) => { teams[i % teams.length].memberIds.push(p.id); });
+          renderTeams();
+          showToast("🔀 ¡Jugadores repartidos al azar!");
+        });
+
+        // Ranking
+        document.getElementById("reset-ranking-btn").addEventListener("click", () => {
+          rankingData = { teams: {}, players: {} };
+          persistRanking();
+          renderRankingInto("ranking-content");
+          renderRankingInto("modal-ranking-content");
+          showToast("🗑️ Ranking reiniciado");
+        });
+        document.getElementById("live-ranking-btn").addEventListener("click", () => {
+          renderRankingInto("modal-ranking-content");
+          document.getElementById("ranking-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-ranking-modal").addEventListener("click", () => {
+          document.getElementById("ranking-modal").classList.add("hidden");
+        });
+
+        // Casillas y tiempo
+        document.querySelectorAll("#length-pills .pill-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            boardLength = parseInt(btn.dataset.len, 10);
+            document.querySelectorAll("#length-pills .pill-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
+        });
+
+        document.querySelectorAll("#time-pills .pill-btn").forEach(b => b.addEventListener("click", () => syncTimeUI(b.dataset.time)));
+        document.getElementById("time-slider").addEventListener("input", e => syncTimeUI(e.target.value));
+        document.getElementById("custom-time-input").addEventListener("change", e => syncTimeUI(e.target.value));
+
+        document.getElementById("live-time-btn").addEventListener("click", () => {
+          syncTimeUI(defaultTurnTime);
+          document.getElementById("time-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-time-modal").addEventListener("click", () => {
+          document.getElementById("time-modal").classList.add("hidden");
+        });
+        document.querySelectorAll("#modal-time-pills .pill-btn").forEach(b => b.addEventListener("click", () => syncTimeUI(b.dataset.time)));
+        document.getElementById("modal-time-slider").addEventListener("input", e => syncTimeUI(e.target.value));
+        document.getElementById("save-time-modal").addEventListener("click", () => {
+          document.getElementById("time-modal").classList.add("hidden");
+          showToast(`⏱️ Tiempo actualizado a ${defaultTurnTime}s`);
+        });
+
+        // Juego y dado
+        document.getElementById("start-game-btn").addEventListener("click", startGame);
+        document.getElementById("roll-btn").addEventListener("click", handleRollClick);
+
+        // Prueba final
+        document.querySelectorAll(".final-cat-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const cat = btn.dataset.cat;
+            document.getElementById("final-cat-modal").classList.add("hidden");
+            startNewRound(cat, true);
+          });
+        });
+
+        // Modal privacidad / QR y tarjeta
+        document.getElementById("reveal-card-btn").addEventListener("click", showCardView);
+        document.getElementById("quick-hide-btn").addEventListener("click", showPrivacyView);
+        document.getElementById("priv-timer-toggle-btn").addEventListener("click", toggleTimer);
+        document.getElementById("priv-timer-reset-btn").addEventListener("click", resetTimer);
+        document.getElementById("priv-pass-btn").addEventListener("click", handleRoundPass);
+        document.getElementById("priv-fail-btn").addEventListener("click", handleRoundFail);
+        document.getElementById("timer-toggle-btn").addEventListener("click", toggleTimer);
+        document.getElementById("pass-btn").addEventListener("click", handleRoundPass);
+        document.getElementById("fail-btn").addEventListener("click", handleRoundFail);
+
+        document.getElementById("swap-card-btn").addEventListener("click", () => {
+          if (!activeRound.category) return;
+          activeRound.card = drawCard(activeRound.category);
+          activeRound.answerVisible = false;
+          renderCardContent();
+          renderCardQR();
+          showToast("🔄 Pregunta cambiada (misma categoría)");
+        });
+
+        document.getElementById("show-answer-btn").addEventListener("click", () => {
+          activeRound.answerVisible = !activeRound.answerVisible;
+          document.getElementById("answer-box").classList.toggle("hidden", !activeRound.answerVisible);
+          document.getElementById("show-answer-btn").textContent = activeRound.answerVisible
+            ? "🙈 Ocultar respuesta"
+            : "👁️ Ver respuesta correcta";
+        });
+
+        // Victoria y navegación
+        document.getElementById("play-again-btn").addEventListener("click", startGame);
+        document.getElementById("win-setup-btn").addEventListener("click", () => {
+          stopConfetti();
+          document.getElementById("win-modal").classList.add("hidden");
+          document.getElementById("game-screen").classList.add("hidden");
+          document.getElementById("setup-screen").classList.remove("hidden");
+          renderSavedPlayers();
+          renderTeams();
+          renderRankingInto("ranking-content");
+        });
+        document.getElementById("back-setup-btn").addEventListener("click", () => {
+          stopTimer();
+          document.getElementById("game-screen").classList.add("hidden");
+          document.getElementById("setup-screen").classList.remove("hidden");
+          renderSavedPlayers();
+          renderTeams();
+          renderRankingInto("ranking-content");
+        });
       });
-      $("btn-win-menu").addEventListener("click", () => {
-        $("win-modal").classList.add("hidden");
-        $("game-screen").classList.add("hidden");
-        $("setup-screen").classList.remove("hidden");
-        renderRankingTab();
-      });
-    });
+    })();
   </script>
 </body>
 </html>
