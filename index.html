@@ -4,31 +4,50 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Party Night TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --bg-panel: rgba(15, 23, 42, 0.88);
+      --bg-panel: rgba(11, 20, 38, 0.82);
       --glass-border: rgba(255, 255, 255, 0.14);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --gold: #facc15;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       color: var(--text-main);
       background:
-        radial-gradient(circle at 14% 16%, rgba(14, 165, 233, 0.28), transparent 38%),
-        radial-gradient(circle at 86% 84%, rgba(234, 179, 8, 0.22), transparent 40%),
-        radial-gradient(circle at 50% 50%, #0d1b36 0%, #050912 100%);
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.28), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(250, 204, 21, 0.20), transparent 38%),
+        radial-gradient(circle at 50% 50%, #0d1f42 0%, #040812 100%);
     }
 
+    h1, h2, h3, .font-display { font-family: "Outfit", system-ui, sans-serif; }
     .hidden { display: none !important; }
+
+    /* Partículas sutiles */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(2px 2px at 78% 16%, rgba(250,204,21,0.45), transparent),
+        radial-gradient(2px 2px at 64% 78%, rgba(56,189,248,0.4), transparent),
+        radial-gradient(1.5px 1.5px at 32% 84%, rgba(255,255,255,0.3), transparent),
+        radial-gradient(2px 2px at 90% 55%, rgba(255,255,255,0.28), transparent);
+      opacity: 0.75;
+    }
 
     /* Botones */
     button {
@@ -37,16 +56,40 @@
       border: none;
       border-radius: 14px;
       font-weight: 800;
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease, box-shadow 0.16s ease;
     }
-    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
-    button:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+    button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
+    button:active:not(:disabled) { transform: translateY(1px) scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; padding: 12px 20px; }
-    .btn-gold { background: linear-gradient(135deg, #fde047, #eab308); color: #0f172a; padding: 12px 22px; }
-    .btn-success { background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; padding: 14px 20px; }
-    .btn-danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; padding: 14px 20px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      padding: 12px 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.55);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #fef08a, #eab308);
+      color: #0f172a;
+      padding: 13px 22px;
+      border: 1px solid rgba(255,255,255,0.55);
+      box-shadow: 0 10px 26px -6px rgba(234, 179, 8, 0.5);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      padding: 14px 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 10px 24px -6px rgba(34, 197, 94, 0.45);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      padding: 14px 20px;
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 10px 24px -6px rgba(239, 68, 68, 0.45);
+    }
     .btn-ghost {
       background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
@@ -56,6 +99,8 @@
 
     /* Pantallas */
     .screen {
+      position: relative;
+      z-index: 1;
       width: 100vw;
       height: 100vh;
       display: flex;
@@ -64,16 +109,18 @@
       gap: 14px;
     }
 
-    /* ---- PANTALLA INICIO / CONFIGURACIÓN ---- */
+    /* ---- CONFIGURACIÓN ---- */
     .setup-card {
-      max-width: 1040px;
+      max-width: 1080px;
       width: 100%;
       margin: auto;
       background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--glass-border);
-      border-radius: 26px;
-      padding: 24px 28px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      border-radius: 28px;
+      padding: 26px 30px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -86,47 +133,62 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
     }
-    .setup-header h1 {
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #fde047, #38bdf8);
+    .brand-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(95deg, #fef08a 0%, #facc15 35%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--glass-border); padding-bottom: 8px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 10px;
+    }
     .tab-btn {
       background: transparent;
       color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 10px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
     }
     .tab-btn.active {
       background: rgba(250, 204, 21, 0.16);
       color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.35);
+      border: 1px solid rgba(250, 204, 21, 0.4);
     }
 
     .config-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 16px;
       align-items: center;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--glass-border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 12px 16px;
     }
-    .config-row label { font-size: 0.9rem; color: #cbd5e1; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .config-row label {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     select, input[type="number"], input[type="text"] {
-      background: #0f172a;
+      background: #0b1426;
       color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.95rem;
+      font-weight: 600;
       outline: none;
     }
 
@@ -138,21 +200,21 @@
     .team-box {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
     .team-box-header { display: flex; align-items: center; gap: 8px; font-weight: 800; }
-    .team-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+    .team-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px rgba(255,255,255,0.35); }
     .player-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
     .chip {
       background: rgba(255, 255, 255, 0.12);
       color: #f8fafc;
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -162,7 +224,7 @@
     .game-layout {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 310px;
+      grid-template-columns: 1fr 315px;
       gap: 14px;
       min-height: 0;
     }
@@ -170,10 +232,11 @@
     .board-stage {
       position: relative;
       background:
-        radial-gradient(circle at 50% 50%, #38bdf8 0%, #0284c7 52%, #075985 100%);
-      border: 3px solid rgba(186, 230, 253, 0.6);
-      border-radius: 26px;
-      box-shadow: inset 0 0 70px rgba(2, 6, 23, 0.45), 0 20px 50px rgba(0, 0, 0, 0.5);
+        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.25) 0%, rgba(15, 23, 42, 0.2) 55%, rgba(2, 6, 23, 0.6) 100%),
+        linear-gradient(145deg, #0b2e63 0%, #07193a 55%, #050f24 100%);
+      border: 2px solid rgba(125, 211, 252, 0.35);
+      border-radius: 28px;
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55), 0 24px 60px rgba(0, 0, 0, 0.55);
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -183,50 +246,67 @@
 
     .sidebar {
       background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--glass-border);
-      border-radius: 26px;
+      border-radius: 28px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
     .turn-banner {
-      background: rgba(255, 255, 255, 0.06);
+      background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
       border: 1px solid var(--glass-border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       text-align: center;
     }
-    .turn-team { font-size: 1.35rem; font-weight: 900; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .turn-team {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
 
     .dice-area {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      padding: 10px 0;
+      padding: 6px 0;
     }
     .dice-box {
-      width: 96px;
-      height: 96px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #ffffff, #e2e8f0);
+      width: 104px;
+      height: 104px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
       color: #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 3.1rem;
+      font-family: "Outfit", sans-serif;
+      font-size: 3.4rem;
       font-weight: 900;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 -4px 8px rgba(0, 0, 0, 0.15);
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.5),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.16),
+        inset 0 4px 8px rgba(255, 255, 255, 0.9);
+      border: 2px solid #cbd5e1;
     }
-    .dice-box.rolling { animation: spinDice 0.55s ease-in-out; }
+    .dice-box.rolling { animation: spinDice 0.58s cubic-bezier(0.25, 0.9, 0.3, 1.2); }
     @keyframes spinDice {
       0% { transform: rotate(0deg) scale(1); }
-      30% { transform: rotate(180deg) scale(1.12); }
-      70% { transform: rotate(360deg) scale(0.95); }
+      35% { transform: rotate(190deg) scale(1.16); }
+      75% { transform: rotate(350deg) scale(0.94); }
       100% { transform: rotate(360deg) scale(1); }
     }
 
@@ -235,23 +315,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 0.9rem;
       font-weight: 700;
     }
     .standing-item.active {
-      outline: 2px solid #fde047;
+      border-color: rgba(250, 204, 21, 0.8);
       background: rgba(250, 204, 21, 0.14);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.18);
     }
 
     /* ---- MODALES ---- */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(10px);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -260,12 +343,12 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 720px;
-      background: #0f172a;
+      max-width: 740px;
+      background: linear-gradient(165deg, #13223e 0%, #0a1324 100%);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 28px;
+      border-radius: 30px;
       padding: 28px;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 32px 95px rgba(0, 0, 0, 0.78);
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -275,24 +358,26 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 18px;
+      padding: 8px 20px;
       border-radius: 999px;
-      font-size: 0.95rem;
+      font-family: "Outfit", sans-serif;
+      font-size: 0.98rem;
       font-weight: 900;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       margin: 0 auto;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     }
 
     .qr-grid {
       display: grid;
       grid-template-columns: 260px 1fr;
-      gap: 22px;
+      gap: 24px;
       align-items: center;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 22px;
-      padding: 20px;
+      padding: 22px;
     }
     #qrcode-box {
       width: 252px;
@@ -304,7 +389,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
     }
     #qrcode-box img { display: none !important; }
     #qrcode-box canvas { display: block !important; width: 220px !important; height: 220px !important; }
@@ -317,18 +402,26 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.3rem;
+      font-family: "Outfit", sans-serif;
+      font-size: 2.4rem;
       font-weight: 900;
       margin: 0 auto;
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.25);
     }
-    .timer-ring.warning { border-color: #eab308; color: #fde047; }
-    .timer-ring.danger { border-color: #ef4444; color: #fca5a5; }
+    .timer-ring.warning { border-color: #eab308; color: #fde047; box-shadow: 0 0 24px rgba(234, 179, 8, 0.3); }
+    .timer-ring.danger { border-color: #ef4444; color: #fca5a5; box-shadow: 0 0 28px rgba(239, 68, 68, 0.4); }
 
-    .card-main-text { font-size: 1.8rem; font-weight: 900; line-height: 1.3; margin: 10px 0; }
+    .card-main-text {
+      font-family: "Outfit", sans-serif;
+      font-size: 1.95rem;
+      font-weight: 800;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
     .forbidden-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
     .forbidden-item {
       background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(248, 113, 113, 0.5);
+      border: 1px solid rgba(248, 113, 113, 0.55);
       color: #fecaca;
       padding: 6px 14px;
       border-radius: 999px;
@@ -337,31 +430,31 @@
     }
     .answer-box {
       background: rgba(34, 197, 94, 0.16);
-      border: 1px solid rgba(34, 197, 94, 0.5);
+      border: 1px solid rgba(34, 197, 94, 0.55);
       color: #bbf7d0;
       padding: 12px 18px;
       border-radius: 14px;
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
     }
 
     .action-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .action-row > button { flex: 1; min-width: 140px; }
-
     .cat-select-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
   </style>
 </head>
 <body>
+  <div class="bg-glow"></div>
 
   <!-- ================= PANTALLA 1: CONFIGURACIÓN ================= -->
   <div id="setup-screen" class="screen">
     <div class="setup-card">
       <div class="setup-header">
         <div>
-          <h1>🎉 PARTY NIGHT TV</h1>
-          <div style="color:var(--text-muted);font-size:0.92rem;">Edición Trébol · QR en el móvil · 250 tarjetas de cultura general media</div>
+          <h1 class="brand-title">🎉 PARTY NIGHT TV</h1>
+          <div style="color:var(--text-muted);font-size:0.94rem;">Edición Trébol Pro · QR al móvil · 250 tarjetas actuales</div>
         </div>
-        <button id="btn-start-game" class="btn-gold" style="font-size:1.1rem;padding:14px 28px;">🚀 Empezar partida</button>
+        <button id="btn-start-game" class="btn-gold" style="font-size:1.12rem;padding:14px 30px;">🚀 Empezar partida</button>
       </div>
 
       <div class="tabs">
@@ -429,7 +522,7 @@
 
       <aside class="sidebar">
         <div class="turn-banner">
-          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:800;">Turno actual</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:800;">Turno actual</div>
           <div id="turn-team-label" class="turn-team"></div>
           <div id="turn-status" style="font-size:0.86rem;color:#cbd5e1;margin-top:6px;">Pulsa el dado para tirar</div>
         </div>
@@ -440,7 +533,7 @@
         </div>
 
         <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:800;">Progreso</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:800;">Clasificación</div>
           <div id="standings-list" class="standings"></div>
         </div>
 
@@ -453,7 +546,7 @@
   <div id="card-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div id="card-cat-pill" class="cat-pill"></div>
-      <div id="card-team-subtitle" style="color:var(--text-muted);font-weight:700;font-size:0.95rem;"></div>
+      <div id="card-team-subtitle" style="color:var(--text-muted);font-weight:700;font-size:0.96rem;"></div>
 
       <!-- VISTA PRIVADA (QR) -->
       <div id="qr-view" class="qr-grid">
@@ -461,7 +554,7 @@
           <div id="qrcode-box">
             <div id="qrcode-container"></div>
           </div>
-          <div style="font-size:0.82rem;color:#cbd5e1;margin-top:8px;">📱 Escanea con la cámara para abrir la tarjeta en tu móvil</div>
+          <div style="font-size:0.82rem;color:#cbd5e1;margin-top:10px;">📱 Escanea con la cámara para abrir la tarjeta en tu móvil</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;">
           <div id="timer-ring-qr" class="timer-ring">45</div>
@@ -476,7 +569,7 @@
 
       <!-- VISTA REVELADA (TELE) -->
       <div id="reveal-view" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <div id="timer-ring-tv" class="timer-ring" style="width:84px;height:84px;font-size:1.7rem;">45</div>
+        <div id="timer-ring-tv" class="timer-ring" style="width:86px;height:86px;font-size:1.75rem;">45</div>
         <div id="card-main-text" class="card-main-text"></div>
         <div id="card-extra-tv"></div>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
@@ -497,7 +590,7 @@
   <div id="final-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="cat-pill" style="background:linear-gradient(135deg,#fde047,#eab308);color:#0f172a;">🏆 PRUEBA FINAL</div>
-      <h2 id="final-title" style="font-size:1.6rem;">¡Habéis llegado a la Meta!</h2>
+      <h2 id="final-title" style="font-size:1.7rem;">¡Habéis llegado a la Meta!</h2>
       <p style="color:#cbd5e1;">Elegid una categoría para ganar la partida:</p>
       <div id="final-cat-grid" class="cat-select-grid"></div>
     </div>
@@ -506,8 +599,8 @@
   <!-- ================= MODAL: VICTORIA ================= -->
   <div id="win-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div style="font-size:3.5rem;">🏆</div>
-      <h2 id="win-team-name" style="font-size:2.2rem;color:#fde047;"></h2>
+      <div style="font-size:3.8rem;">🏆</div>
+      <h2 id="win-team-name" style="font-size:2.3rem;color:#fde047;"></h2>
       <p style="color:#cbd5e1;">¡Victoria registrada en el ranking histórico!</p>
       <div class="action-row">
         <button id="btn-win-again" class="btn-gold">Jugar otra vez</button>
@@ -533,68 +626,68 @@
     ];
 
     const CATS = {
-      PREGUNTAS:  { name: "Preguntas",  color: "#0284c7", icon: "❓", label: "Pregunta" },
+      PREGUNTAS:  { name: "Preguntas",  color: "#0284c7", icon: "❓", label: "Cultura general" },
       DEFINICION: { name: "Definición", color: "#7e22ce", icon: "⊘", label: "Define sin decir las prohibidas" },
       MIMICA:     { name: "Mímica",     color: "#eab308", icon: "★", label: "Haz mímica de..." },
-      TARAREAR:   { name: "Tararear",   color: "#ea580c", icon: "👄", label: "Tararea esta canción" },
+      TARAREAR:   { name: "Tararear",   color: "#ea580c", icon: "🎵", label: "Tararea esta canción" },
       DIBUJAR:    { name: "Dibujar",    color: "#16a34a", icon: "✏️", label: "Dibuja sin letras ni números" },
       ROLL:       { name: "Tira otra vez", color: "#facc15", icon: "🎲", label: "Tira otra vez" }
     };
     const CAT_KEYS = ["PREGUNTAS", "DEFINICION", "MIMICA", "TARAREAR", "DIBUJAR"];
 
-    // ---- 250 TARJETAS (50 por categoría, cultura general media) ----
+    // ---- 250 TARJETAS (Cultura general media + Tararear actual y universal) ----
     const DECK_SOURCE = {
       PREGUNTAS: [
-        { t: "¿En qué país se encuentra la ciudad de Petra?", a: "Jordania" },
-        { t: "¿Qué planeta es conocido como el 'planeta rojo'?", a: "Marte" },
-        { t: "¿Quién pintó 'La noche estrellada'?", a: "Vincent van Gogh" },
-        { t: "¿Cuál es la capital de Canadá?", a: "Ottawa" },
-        { t: "¿En qué año cayó el Muro de Berlín?", a: "1989" },
-        { t: "¿Qué metal es líquido a temperatura ambiente?", a: "Mercurio" },
-        { t: "¿Quién escribió 'Cien años de soledad'?", a: "Gabriel García Márquez" },
-        { t: "¿Cuál es el río más largo de Europa?", a: "Volga" },
-        { t: "¿Qué película ganó el Óscar a Mejor Película en 1998?", a: "Titanic" },
-        { t: "¿Cuántos huesos tiene aproximadamente un adulto?", a: "206" },
-        { t: "¿Qué país inventó el judo?", a: "Japón" },
-        { t: "¿Cuál es la montaña más alta de España?", a: "El Teide" },
-        { t: "¿En qué ciudad española está el Museo Guggenheim?", a: "Bilbao" },
-        { t: "¿Qué gas necesitan las plantas para la fotosíntesis?", a: "Dióxido de carbono (CO2)" },
-        { t: "¿Quién compuso 'Las cuatro estaciones'?", a: "Antonio Vivaldi" },
-        { t: "¿Cuál es el océano más pequeño del mundo?", a: "Océano Ártico" },
-        { t: "¿Qué instrumento mide la presión atmosférica?", a: "Barómetro" },
-        { t: "¿En qué serie aparece el personaje Walter White?", a: "Breaking Bad" },
-        { t: "¿Cuál es la capital de Australia?", a: "Canberra" },
-        { t: "¿Qué país tiene más islas en el mundo?", a: "Suecia" },
-        { t: "¿Quién dirigió la saga original de 'El Padrino'?", a: "Francis Ford Coppola" },
-        { t: "¿Qué vitamina produce la piel al tomar el sol?", a: "Vitamina D" },
-        { t: "¿Cuál es el símbolo químico del oro?", a: "Au" },
-        { t: "¿En qué año llegó el ser humano a la Luna?", a: "1969" },
-        { t: "¿Qué escritor creó al detective Sherlock Holmes?", a: "Arthur Conan Doyle" },
-        { t: "¿Cuál es la capital de Islandia?", a: "Reikiavik" },
-        { t: "¿Qué cordillera separa España de Francia?", a: "Los Pirineos" },
-        { t: "¿Qué banda lanzó el álbum 'Abbey Road'?", a: "The Beatles" },
-        { t: "¿Cuántos jugadores hay en un equipo de voleibol en pista?", a: "6" },
-        { t: "¿Qué animal es el mamífero más rápido en tierra?", a: "Guepardo" },
-        { t: "¿Quién descubrió la penicilina?", a: "Alexander Fleming" },
-        { t: "¿Cuál es la moneda oficial de Japón?", a: "Yen" },
-        { t: "¿En qué país nació Mozart?", a: "Austria" },
-        { t: "¿Qué órgano produce la insulina?", a: "Páncreas" },
-        { t: "¿Cuál es la capital de Noruega?", a: "Oslo" },
-        { t: "¿Qué ciudad es conocida como la 'Ciudad Eterna'?", a: "Roma" },
-        { t: "¿Quién pintó el 'Guernica'?", a: "Pablo Picasso" },
-        { t: "¿Qué tipo de animal es una orca?", a: "Mamífero (delfínido)" },
-        { t: "¿En qué año comenzó la Segunda Guerra Mundial?", a: "1939" },
-        { t: "¿Cuál es el idioma más hablado del mundo por hablantes nativos?", a: "Chino mandarín" },
-        { t: "¿Qué planeta tiene el día más corto del Sistema Solar?", a: "Júpiter" },
-        { t: "¿Quién escribió 'Don Quijote de la Mancha'?", a: "Miguel de Cervantes" },
-        { t: "¿En qué continente se encuentra el desierto de Atacama?", a: "América del Sur" },
-        { t: "¿Qué famoso físico formuló la teoría de la relatividad?", a: "Albert Einstein" },
-        { t: "¿Cuál es la capital de Portugal?", a: "Lisboa" },
-        { t: "¿Qué país ganó el Mundial de fútbol de 2010?", a: "España" },
-        { t: "¿Cuántas cuerdas tiene una guitarra española clásica?", a: "6" },
-        { t: "¿Qué océano baña la costa oeste de Estados Unidos?", a: "Océano Pacífico" },
-        { t: "¿Qué ciudad acoge el Festival de Cine de Cannes?", a: "Cannes (Francia)" },
-        { t: "¿Cuál es el elemento químico más abundante en el universo?", a: "Hidrógeno" }
+        { t: "¿Cuál es la capital de Italia?", a: "Roma" },
+        { t: "¿En qué país se encuentra la Torre Eiffel?", a: "Francia" },
+        { t: "¿Qué planeta es el más cercano al Sol?", a: "Mercurio" },
+        { t: "¿Cuántos días tiene un año bisiesto?", a: "366" },
+        { t: "¿Qué selección ganó el Mundial de Fútbol de 2022?", a: "Argentina" },
+        { t: "¿Quién pintó la Mona Lisa?", a: "Leonardo da Vinci" },
+        { t: "¿Cuál es el río que pasa por Sevilla y Córdoba?", a: "Guadalquivir" },
+        { t: "¿Qué actor interpreta a Iron Man en Marvel?", a: "Robert Downey Jr." },
+        { t: "¿Cuál es el océano más grande del mundo?", a: "Océano Pacífico" },
+        { t: "¿En qué ciudad está la Sagrada Familia?", a: "Barcelona" },
+        { t: "¿Cuántos colores tiene el arcoíris?", a: "7" },
+        { t: "¿Qué gas respiramos los humanos para vivir?", a: "Oxígeno" },
+        { t: "¿Quién escribió 'Harry Potter'?", a: "J. K. Rowling" },
+        { t: "¿Cuál es la capital de Reino Unido?", a: "Londres" },
+        { t: "¿En qué año ganó España su primer Mundial de fútbol masculino?", a: "2010" },
+        { t: "¿Qué animal es conocido como el 'rey de la selva'?", a: "El león" },
+        { t: "¿Qué continente es el más grande del planeta?", a: "Asia" },
+        { t: "¿Cómo se llama el estadio del Real Madrid?", a: "Santiago Bernabéu" },
+        { t: "¿Qué película de Disney tiene una canción llamada 'Suéltalo'?", a: "Frozen" },
+        { t: "¿Cuál es la capital de Alemania?", a: "Berlín" },
+        { t: "¿Qué moneda se usa en Estados Unidos?", a: "Dólar" },
+        { t: "¿Cuántos lados tiene un hexágono?", a: "6" },
+        { t: "¿Qué red social tiene un pájaro azul en su antiguo logo?", a: "Twitter (ahora X)" },
+        { t: "¿De qué país es originaria la pizza?", a: "Italia" },
+        { t: "¿Cuál es el idioma más hablado en Brasil?", a: "Portugués" },
+        { t: "¿En qué ciudad española se celebra la Feria de Abril?", a: "Sevilla" },
+        { t: "¿Qué planeta es famoso por sus grandes anillos?", a: "Saturno" },
+        { t: "¿Cuántos minutos tiene una hora y media?", a: "90" },
+        { t: "¿Quién es el protagonista principal de 'Stranger Things' (la chica con poderes)?", a: "Eleven (Once)" },
+        { t: "¿Qué país tiene una hoja de arce en su bandera?", a: "Canadá" },
+        { t: "¿Cuál es la montaña más alta del mundo?", a: "Everest" },
+        { t: "¿Qué tipo de comida es el sushi?", a: "Japonesa" },
+        { t: "¿Cuántos jugadores por equipo hay en un partido de fútbol?", a: "11" },
+        { t: "¿Cuál es el hueso más largo del cuerpo humano?", a: "El fémur" },
+        { t: "¿En qué país se encuentran las pirámides de Giza?", a: "Egipto" },
+        { t: "¿Qué superhéroe escala paredes y lanza telarañas?", a: "Spider-Man" },
+        { t: "¿Cuál es la capital de Argentina?", a: "Buenos Aires" },
+        { t: "¿De qué fruta se hace el guacamole?", a: "Aguacate" },
+        { t: "¿Qué instrumento musical tiene 88 teclas?", a: "El piano" },
+        { t: "¿Cuál es el metal más caro y conocido por usarse en anillos y medallas de campeón?", a: "Oro" },
+        { t: "¿Qué serie española popularizó las máscaras de Dalí y los monos rojos?", a: "La Casa de Papel" },
+        { t: "¿En qué estación del año caen las hojas de los árboles?", a: "Otoño" },
+        { t: "¿Cuál es el mamífero más grande del mundo?", a: "Ballena azul" },
+        { t: "¿Qué ciudad es la capital de Japón?", a: "Tokio" },
+        { t: "¿Cómo se llama el hermano de Mario Bros?", a: "Luigi" },
+        { t: "¿Qué país está justo al lado de España al oeste?", a: "Portugal" },
+        { t: "¿En qué deporte brilla Carlos Alcaraz?", a: "Tenis" },
+        { t: "¿Cuál es el símbolo químico del agua?", a: "H2O" },
+        { t: "¿Quién canta la famosa sesión de Bizarrap número 52 ('Quédate')?", a: "Quevedo" },
+        { t: "¿Cuántos sentidos principales tenemos los seres humanos?", a: "5" }
       ],
       DEFINICION: [
         { t: "Microondas", p: ["Calentar", "Comida", "Cocina", "Ondas"] },
@@ -609,7 +702,7 @@
         { t: "Despertador", p: ["Sonar", "Mañana", "Hora", "Dormir"] },
         { t: "Extintor", p: ["Fuego", "Incendio", "Apagar", "Rojo"] },
         { t: "Cremallera", p: ["Chaqueta", "Subir", "Pantalón", "Botón"] },
-        { t: "Cámara de fotos", p: ["Foto", "Imagen", "Flash", "Grabar"] },
+        { t: "Móvil", p: ["Llamar", "Pantalla", "WhatsApp", "Batería"] },
         { t: "Aspiradora", p: ["Limpiar", "Polvo", "Suelo", "Ruido"] },
         { t: "Tijeras", p: ["Cortar", "Papel", "Pelo", "Hojas"] },
         { t: "Paraguas", p: ["Lluvia", "Agua", "Mojarse", "Abrir"] },
@@ -622,11 +715,11 @@
         { t: "Llave", p: ["Puerta", "Abrir", "Cerrar", "Cerradura"] },
         { t: "Espejo", p: ["Mirarse", "Reflejo", "Baño", "Cristal"] },
         { t: "Cinturón", p: ["Pantalón", "Cintura", "Sujetar", "Cuero"] },
-        { t: "Globo terráqueo", p: ["Mundo", "Mapa", "Países", "Redondo"] },
+        { t: "Control remoto", p: ["Tele", "Botones", "Canal", "Pilas"] },
         { t: "Sartén", p: ["Cocinar", "Freír", "Huevo", "Fuego"] },
         { t: "Peine", p: ["Pelo", "Dientes", "Peinar", "Cabeza"] },
         { t: "Vela", p: ["Cera", "Fuego", "Cumpleaños", "Mecha"] },
-        { t: "Telescopio", p: ["Estrellas", "Mirar", "Luna", "Lejos"] },
+        { t: "Cargador", p: ["Batería", "Enchufe", "Cable", "Móvil"] },
         { t: "Silbato", p: ["Árbitro", "Pitar", "Boca", "Sonido"] },
         { t: "Gafas de sol", p: ["Sol", "Ojos", "Ver", "Playa"] },
         { t: "Maleta", p: ["Viaje", "Ropa", "Ruedas", "Aeropuerto"] },
@@ -636,14 +729,14 @@
         { t: "Toalla", p: ["Secarse", "Ducha", "Playa", "Agua"] },
         { t: "Botella", p: ["Agua", "Beber", "Tapón", "Plástico"] },
         { t: "Linterna", p: ["Luz", "Oscuro", "Pilas", "Noche"] },
-        { t: "Grapadora", p: ["Papel", "Unir", "Oficina", "Metal"] },
+        { t: "Playa", p: ["Arena", "Mar", "Verano", "Sol"] },
         { t: "Ajedrez", p: ["Tablero", "Rey", "Peón", "Blancas"] },
         { t: "Ducha", p: ["Agua", "Jabón", "Baño", "Lavarse"] },
         { t: "Nevera", p: ["Frío", "Comida", "Cocina", "Puerta"] },
         { t: "Tostadora", p: ["Pan", "Desayuno", "Quemar", "Caliente"] },
         { t: "Sofá", p: ["Sentarse", "Salón", "Tele", "Cómodo"] },
         { t: "Lápiz", p: ["Escribir", "Goma", "Punta", "Madera"] },
-        { t: "Estrella de mar", p: ["Playa", "Brazos", "Agua", "Cinco"] },
+        { t: "Cine", p: ["Película", "Palomitas", "Pantalla", "Entrada"] },
         { t: "Avión", p: ["Volar", "Alas", "Piloto", "Cielo"] },
         { t: "Camarero", p: ["Restaurante", "Comida", "Mesa", "Pedir"] },
         { t: "Cactus", p: ["Pinchos", "Desierto", "Planta", "Agua"] }
@@ -673,12 +766,12 @@
         { t: "Ordeñar una vaca" },
         { t: "Cortar una cebolla llorando" },
         { t: "Subir unas escaleras con muchas bolsas" },
-        { t: "Dormirse en el metro y pasarse de parada" },
+        { t: "Dormirse en el bus y pasarse de parada" },
         { t: "Caminar sobre hielo muy resbaladizo" },
         { t: "Lanzar un tiro libre de baloncesto" },
         { t: "Pintar una pared con rodillo" },
         { t: "Hacer surf en una ola gigante" },
-        { t: "Torear con un capote" },
+        { t: "Hacer un vídeo de TikTok bailando" },
         { t: "Tocar el violín" },
         { t: "Hacer yoga y perder el equilibrio" },
         { t: "Sacar un conejo de una chistera" },
@@ -691,66 +784,66 @@
         { t: "Llevar una bandeja llena de copas" },
         { t: "Hacer de director de orquesta" },
         { t: "Despertarse tarde y vestirse corriendo" },
-        { t: "Jugar al tenis de mesa" },
+        { t: "Jugar al ping-pong" },
         { t: "Estornudar muy fuerte en el cine" },
         { t: "Cavar un agujero con una pala" },
         { t: "Bailar sevillanas" },
         { t: "Hacer fotos como un paparazzi" },
-        { t: "Montar un mueble con instrucciones raras" },
+        { t: "Montar un mueble de IKEA" },
         { t: "Soplar las velas de un pastel gigante" },
         { t: "Caminar como un pingüino" }
       ],
       TARAREAR: [
-        { t: "La Macarena — Los del Río" },
-        { t: "Cumpleaños Feliz" },
-        { t: "Despacito — Luis Fonsi" },
-        { t: "Bohemian Rhapsody — Queen" },
-        { t: "We Will Rock You — Queen" },
-        { t: "Billie Jean — Michael Jackson" },
-        { t: "Thriller — Michael Jackson" },
-        { t: "Waka Waka — Shakira" },
-        { t: "Bamboleo — Gipsy Kings" },
-        { t: "La Bamba" },
-        { t: "Marcha Imperial (Star Wars)" },
-        { t: "Himno de la Champions League" },
-        { t: "Super Mario Bros (tema principal)" },
-        { t: "Tetris (tema principal)" },
-        { t: "La Pantera Rosa" },
-        { t: "Piratas del Caribe (tema principal)" },
-        { t: "Harry Potter (Hedwig's Theme)" },
-        { t: "El Equipo A" },
-        { t: "Los Simpson" },
-        { t: "Juego de Tronos" },
-        { t: "Mi Gran Noche — Raphael" },
-        { t: "Chiquilla — Seguridad Social" },
-        { t: "Ave María — David Bisbal" },
-        { t: "Bulería — David Bisbal" },
-        { t: "Rosas — La Oreja de Van Gogh" },
-        { t: "Zapatillas — El Canto del Loco" },
-        { t: "Soldadito Marinero — Fito y Fitipaldis" },
-        { t: "Caminando por la vida — Melendi" },
-        { t: "Color Esperanza — Diego Torres" },
-        { t: "Vivir mi vida — Marc Anthony" },
-        { t: "Danza Kuduro — Don Omar" },
-        { t: "Aserejé — Las Ketchup" },
-        { t: "Bailando — Enrique Iglesias" },
-        { t: "I Will Survive — Gloria Gaynor" },
-        { t: "Shape of You — Ed Sheeran" },
+        { t: "Quédate — Quevedo y Bizarrap (BZRP #52)" },
+        { t: "Despechá — Rosalía" },
+        { t: "Shakira BZRP Music Sessions #53" },
+        { t: "TQG — Karol G y Shakira" },
+        { t: "Flowers — Miley Cyrus" },
+        { t: "As It Was — Harry Styles" },
+        { t: "Nochentera — Vicco" },
+        { t: "Columbia — Quevedo" },
+        { t: "Tití Me Preguntó — Bad Bunny" },
+        { t: "Tacones Rojos — Sebastián Yatra" },
+        { t: "Monotonía — Shakira y Ozuna" },
+        { t: "Las Babys — Aitana" },
+        { t: "La Bachata — Manuel Turizo" },
+        { t: "Todo de Ti — Rauw Alejandro" },
+        { t: "Dakiti — Bad Bunny y Jhay Cortez" },
+        { t: "Pepas — Farruko" },
+        { t: "Despacito — Luis Fonsi y Daddy Yankee" },
         { t: "Blinding Lights — The Weeknd" },
+        { t: "Shape of You — Ed Sheeran" },
+        { t: "Levitating — Dua Lipa" },
+        { t: "Dance The Night — Dua Lipa (Barbie)" },
+        { t: "Miénteme — Tini y María Becerra" },
+        { t: "Waka Waka — Shakira" },
+        { t: "Vivir mi vida — Marc Anthony" },
+        { t: "Bailando — Enrique Iglesias" },
+        { t: "Danza Kuduro — Don Omar" },
+        { t: "La Macarena — Los del Río" },
+        { t: "Si Antes Te Hubiera Conocido — Karol G" },
+        { t: "Potra Salvaje — Isabel Aaiún" },
+        { t: "Espresso — Sabrina Carpenter" },
+        { t: "Mónaco — Bad Bunny" },
+        { t: "Ojitos Lindos — Bad Bunny" },
+        { t: "Lala — Myke Towers" },
+        { t: "La Falda — Myke Towers" },
+        { t: "El Merengue — Marshmello y Manuel Turizo" },
+        { t: "Vagabundo — Sebastián Yatra" },
+        { t: "Mi Gran Noche — Raphael" },
+        { t: "Caminando por la vida — Melendi" },
+        { t: "Zapatillas — El Canto del Loco" },
+        { t: "Rosas — La Oreja de Van Gogh" },
         { t: "Uptown Funk — Bruno Mars" },
         { t: "Happy — Pharrell Williams" },
-        { t: "Eye of the Tiger — Survivor" },
-        { t: "The Final Countdown — Europe" },
-        { t: "Smoke on the Water — Deep Purple" },
-        { t: "Seven Nation Army — The White Stripes" },
-        { t: "Smells Like Teen Spirit — Nirvana" },
-        { t: "Don't Stop Me Now — Queen" },
-        { t: "Mamma Mia — ABBA" },
-        { t: "Dancing Queen — ABBA" },
-        { t: "Jingle Bells" },
-        { t: "Noche de Paz" },
-        { t: "La Cucaracha" },
-        { t: "Para Elisa — Beethoven" }
+        { t: "Calm Down — Rema y Selena Gomez" },
+        { t: "Cruel Summer — Taylor Swift" },
+        { t: "Super Mario Bros (tema principal)" },
+        { t: "La Pantera Rosa" },
+        { t: "Piratas del Caribe" },
+        { t: "Cumpleaños Feliz" },
+        { t: "Baby Shark" },
+        { t: "We Will Rock You — Queen" }
       ],
       DIBUJAR: [
         { t: "Torre Eiffel" }, { t: "Pulpo con gafas" }, { t: "Castillo de arena" },
@@ -758,18 +851,18 @@
         { t: "Helicóptero" }, { t: "Faro en un acantilado" }, { t: "Sirenita" },
         { t: "Volcán en erupción" }, { t: "Unicornio" }, { t: "Tortuga ninja" },
         { t: "Coche de policía" }, { t: "Barco pirata" }, { t: "Globo aerostático" },
-        { t: "Muñeco de nieve" }, { t: "Semaforo en rojo" }, { t: "Piano de cola" },
+        { t: "Muñeco de nieve" }, { t: "Semáforo en rojo" }, { t: "Piano de cola" },
         { t: "Molino de viento" }, { t: "Iglú con pingüino" }, { t: "Cangrejo" },
         { t: "Dragón echando fuego" }, { t: "Hamburguesa doble" }, { t: "Porción de pizza" },
         { t: "Camello en el desierto" }, { t: "Dinosaurio T-Rex" }, { t: "Cohete espacial" },
         { t: "Araña en su tela" }, { t: "Palmera en una isla" }, { t: "Mariposa" },
         { t: "Gato en un tejado" }, { t: "Paraguas bajo la lluvia" }, { t: "Corona de rey" },
         { t: "Guitarrista eléctrico" }, { t: "Balón de fútbol en la red" }, { t: "Caracol" },
-        { t: "Semilla germinando" }, { t: "Reloj de arena" }, { t: "Brújula" },
-        { t: "Bicicleta" }, { t: "Silla de playa" }, { t: "Fuego de campamento" },
-        { t: "Estrella fugaz" }, { t: "Microscopio" }, { t: "Rana en un nenúfar" },
-        { t: "Vela de barco" }, { t: "Escudo de caballero" }, { t: "Búho en una rama" },
-        { t: "Calabaza de Halloween" }, { t: "Árbol de Navidad" }
+        { t: "Reloj de arena" }, { t: "Brújula" }, { t: "Bicicleta" },
+        { t: "Silla de playa" }, { t: "Fuego de campamento" }, { t: "Estrella fugaz" },
+        { t: "Rana en un nenúfar" }, { t: "Escudo de caballero" }, { t: "Búho en una rama" },
+        { t: "Calabaza de Halloween" }, { t: "Árbol de Navidad" }, { t: "Mando de consola" },
+        { t: "Patinete eléctrico" }, { t: "Auriculares de diadema" }
       ]
     };
 
@@ -822,7 +915,7 @@
       return Math.floor(Math.random() * 6) + 1;
     }
 
-    // ---- GENERACIÓN DE EQUIPOS EN CONFIG ----
+    // ---- CONFIG EQUIPOS ----
     function initTeamsConfig() {
       const n = parseInt($("cfg-num-teams").value, 10);
       teams = Array.from({ length: n }, (_, i) => ({
@@ -838,7 +931,7 @@
     function renderTeamsConfig() {
       const grid = $("teams-grid");
       grid.innerHTML = "";
-      teams.forEach((team, tIdx) => {
+      teams.forEach(team => {
         const box = document.createElement("div");
         box.className = "team-box";
         box.innerHTML = `
@@ -863,7 +956,6 @@
             chipsDiv.appendChild(c);
           });
         }
-        // Selector rápido para añadir jugadores libres
         const assigned = new Set(teams.flatMap(t => t.players));
         const free = savedPlayers.filter(p => !assigned.has(p));
         if (free.length > 0) {
@@ -925,18 +1017,20 @@
       });
     }
 
-    // ---- TABLERO EN TRÉBOL DE 4 PÉTALOS ----
+    // ---- TABLERO EN TRÉBOL SUAVE SIN SOLAPAMIENTOS ----
     function buildBoard(count) {
       boardTiles = [];
       const cx = 500, cy = 350;
-      const samples = 1200;
+      const samples = 2000;
       const pts = [];
       let totalLen = 0;
+
+      // Curva de 4 pétalos mucho más abierta para evitar apeñuscamientos interiores
       for (let i = 0; i <= samples; i++) {
         const t = (i / samples) * Math.PI * 2;
-        const r = 195 + 115 * Math.cos(4 * t);
-        const x = cx + r * Math.cos(t) * 1.28;
-        const y = cy + r * Math.sin(t) * 0.92;
+        const r = 240 + 78 * Math.cos(4 * t);
+        const x = cx + r * Math.cos(t) * 1.32;
+        const y = cy + r * Math.sin(t) * 0.90;
         if (i > 0) {
           totalLen += Math.hypot(x - pts[i - 1].x, y - pts[i - 1].y);
         }
@@ -959,30 +1053,67 @@
       const svg = $("board-svg");
       svg.innerHTML = "";
       const n = boardTiles.length;
-      const radius = n <= 30 ? 28 : n <= 40 ? 24 : n <= 50 ? 21 : 18;
 
-      // Camino conector
-      const pathD = boardTiles.map((t, i) => `${i === 0 ? "M" : "L"} ${t.x.toFixed(1)} ${t.y.toFixed(1)}`).join(" ");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", pathD);
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "rgba(255,255,255,0.28)");
-      path.setAttribute("stroke-width", radius * 2.25);
-      path.setAttribute("stroke-linejoin", "round");
-      path.setAttribute("stroke-linecap", "round");
-      svg.appendChild(path);
+      // Calcular distancia mínima real entre casillas para que nunca se toquen
+      let minDist = Infinity;
+      for (let i = 0; i < n; i++) {
+        const next = boardTiles[(i + 1) % n];
+        const d = Math.hypot(next.x - boardTiles[i].x, next.y - boardTiles[i].y);
+        if (d < minDist) minDist = d;
+      }
+      const radius = Math.min(28, Math.max(15, minDist * 0.42));
+
+      // Definiciones de sombras
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      defs.innerHTML = `
+        <filter id="tileShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+        <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="8" result="blur"/>
+          <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      `;
+      svg.appendChild(defs);
+
+      // Pista conectora 3D
+      const pathD = boardTiles.map((t, i) => `${i === 0 ? "M" : "L"} ${t.x.toFixed(1)} ${t.y.toFixed(1)}`).join(" ") + " Z";
+      const trackOuter = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      trackOuter.setAttribute("d", pathD);
+      trackOuter.setAttribute("fill", "none");
+      trackOuter.setAttribute("stroke", "rgba(56, 189, 248, 0.28)");
+      trackOuter.setAttribute("stroke-width", radius * 2.7);
+      trackOuter.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(trackOuter);
+
+      const trackInner = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      trackInner.setAttribute("d", pathD);
+      trackInner.setAttribute("fill", "none");
+      trackInner.setAttribute("stroke", "rgba(255, 255, 255, 0.14)");
+      trackInner.setAttribute("stroke-width", radius * 1.9);
+      trackInner.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(trackInner);
 
       // Casillas
       boardTiles.forEach(tile => {
         const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("filter", "url(#tileShadow)");
+
         const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         c.setAttribute("cx", tile.x);
         c.setAttribute("cy", tile.y);
         c.setAttribute("r", radius);
         let fill = "#0284c7", icon = "?", textColor = "#fff";
-        if (tile.type === "START") { fill = "#facc15"; icon = "S"; textColor = "#0f172a"; }
+        if (tile.type === "START") { fill = "#facc15"; icon = "▶"; textColor = "#0f172a"; }
         else if (tile.type === "META") { fill = "#facc15"; icon = "🏆"; textColor = "#0f172a"; }
-        else if (CATS[tile.type]) { fill = CATS[tile.type].color; icon = CATS[tile.type].icon; if (tile.type === "MIMICA" || tile.type === "ROLL") textColor = "#0f172a"; }
+        else if (CATS[tile.type]) {
+          fill = CATS[tile.type].color;
+          icon = CATS[tile.type].icon;
+          if (tile.type === "MIMICA" || tile.type === "ROLL") textColor = "#0f172a";
+        }
         c.setAttribute("fill", fill);
         c.setAttribute("stroke", "#ffffff");
         c.setAttribute("stroke-width", "3");
@@ -990,9 +1121,9 @@
 
         const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
         txt.setAttribute("x", tile.x);
-        txt.setAttribute("y", tile.y + 6);
+        txt.setAttribute("y", tile.y + radius * 0.28);
         txt.setAttribute("text-anchor", "middle");
-        txt.setAttribute("font-size", Math.max(12, radius * 0.78));
+        txt.setAttribute("font-size", Math.max(12, radius * 0.85));
         txt.setAttribute("font-weight", "900");
         txt.setAttribute("fill", textColor);
         txt.textContent = icon;
@@ -1000,16 +1131,40 @@
         svg.appendChild(g);
       });
 
-      // Centro decorativo
+      // Logotipo central elegante
+      const badgeBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      badgeBg.setAttribute("x", 320);
+      badgeBg.setAttribute("y", 300);
+      badgeBg.setAttribute("width", 360);
+      badgeBg.setAttribute("height", 100);
+      badgeBg.setAttribute("rx", 24);
+      badgeBg.setAttribute("fill", "rgba(15, 23, 42, 0.72)");
+      badgeBg.setAttribute("stroke", "rgba(250, 204, 21, 0.45)");
+      badgeBg.setAttribute("stroke-width", "2");
+      svg.appendChild(badgeBg);
+
       const logo = document.createElementNS("http://www.w3.org/2000/svg", "text");
       logo.setAttribute("x", 500);
-      logo.setAttribute("y", 358);
+      logo.setAttribute("y", 352);
       logo.setAttribute("text-anchor", "middle");
+      logo.setAttribute("font-family", "Outfit, sans-serif");
       logo.setAttribute("font-size", "34");
       logo.setAttribute("font-weight", "900");
-      logo.setAttribute("fill", "rgba(255,255,255,0.9)");
+      logo.setAttribute("fill", "#fef08a");
+      logo.setAttribute("filter", "url(#softGlow)");
       logo.textContent = "PARTY NIGHT TV";
       svg.appendChild(logo);
+
+      const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      sub.setAttribute("x", 500);
+      sub.setAttribute("y", 380);
+      sub.setAttribute("text-anchor", "middle");
+      sub.setAttribute("font-size", "13");
+      sub.setAttribute("font-weight", "700");
+      sub.setAttribute("letter-spacing", "3");
+      sub.setAttribute("fill", "#93c5fd");
+      sub.textContent = "EDICIÓN TRÉBOL PRO";
+      svg.appendChild(sub);
 
       // Fichas de equipos
       const grouped = {};
@@ -1030,10 +1185,11 @@
           const tok = document.createElementNS("http://www.w3.org/2000/svg", "circle");
           tok.setAttribute("cx", tx);
           tok.setAttribute("cy", ty);
-          tok.setAttribute("r", 10);
+          tok.setAttribute("r", 10.5);
           tok.setAttribute("fill", team.color);
           tok.setAttribute("stroke", "#0f172a");
           tok.setAttribute("stroke-width", "3");
+          tok.setAttribute("filter", "url(#tileShadow)");
           svg.appendChild(tok);
         });
       });
@@ -1186,11 +1342,8 @@
       stopTimer();
       $("card-modal").classList.add("hidden");
       if (isFinalChallenge) {
-        if (passed) {
-          recordWin(teams[currentTeamIdx]);
-        } else {
-          nextTurn("Prueba final fallada. ¡A seguir intentándolo!");
-        }
+        if (passed) recordWin(teams[currentTeamIdx]);
+        else nextTurn("Prueba final fallada. ¡A seguir intentándolo!");
         return;
       }
       if (passed) {
@@ -1246,22 +1399,21 @@
       const val = rollFairDie();
 
       setTimeout(() => {
-        box.classList.remove("rolling");
-        box.textContent = val;
-        const team = teams[currentTeamIdx];
-        team.pos = Math.min(boardTiles.length - 1, team.pos + val);
-        renderBoardSVG();
-        updateHUD();
-        isRolling = false;
-        $("btn-roll").disabled = false;
+        try {
+          box.classList.remove("rolling");
+          box.textContent = val;
+          const team = teams[currentTeamIdx];
+          team.pos = Math.min(boardTiles.length - 1, team.pos + val);
+          renderBoardSVG();
+          updateHUD();
 
-        const tile = boardTiles[team.pos];
-        if (tile.type === "META") {
-          openFinalModal();
-        } else if (tile.type === "ROLL") {
-          $("turn-status").textContent = `¡Salió ${val}! Casilla de tirar otra vez`;
-        } else if (CATS[tile.type]) {
-          openCardModal(tile.type, false);
+          const tile = boardTiles[team.pos];
+          if (tile.type === "META") openFinalModal();
+          else if (tile.type === "ROLL") $("turn-status").textContent = `¡Salió ${val}! Tiras otra vez`;
+          else if (CATS[tile.type]) openCardModal(tile.type, false);
+        } finally {
+          isRolling = false;
+          $("btn-roll").disabled = false;
         }
       }, 580);
     }
@@ -1272,7 +1424,6 @@
       renderPlayersTab();
       renderRankingTab();
 
-      // Tabs
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
